@@ -1,10 +1,10 @@
 export interface LogEntry {
   readonly time: string;
-  readonly kind: "fout" | "vraag" | "info";
+  readonly kind: "fout" | "vraag" | "zet" | "info";
   readonly text: string;
 }
 
-const MAX_ENTRIES = 30;
+const MAX_ENTRIES = 60;
 let entries: readonly LogEntry[] = [];
 const listeners = new Set<() => void>();
 

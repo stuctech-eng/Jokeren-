@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.3 (24-12-2026)
+
+- De kaart die je pakt valt nu op: hij is geel en de naam staat onderaan
+- Oorzaak van de klacht: een gepakte kaart schoof ongemerkt tussen de gesorteerde kaarten; er raakte geen kaart kwijt
+- Dubbel tikken op Kopen kan niet meer per ongeluk een kaart weggooien
+- Het controlescherm bewaart de laatste zetten van een potje
+
 ## 0.6.2 (24-12-2026)
 
 - Nieuwe knop Aanleggen als je bent uitgekomen en 1 kaart hebt gekozen

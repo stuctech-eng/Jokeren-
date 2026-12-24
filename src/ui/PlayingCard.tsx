@@ -6,6 +6,7 @@ import { SuitIcon } from "./SuitIcon";
 interface PlayingCardProps {
   readonly card: Card;
   readonly selected?: boolean;
+  readonly fresh?: boolean;
   readonly note?: string;
   readonly onSelect?: () => void;
 }
@@ -37,13 +38,14 @@ function colorOf(card: Card): string {
   return card.suit === "harten" || card.suit === "ruiten" ? "is-red" : "is-black";
 }
 
-export function PlayingCard({ card, selected, note, onSelect }: PlayingCardProps) {
+export function PlayingCard({ card, selected, fresh, note, onSelect }: PlayingCardProps) {
   const className = [
     "card",
     colorOf(card),
-    selected ? "is-selected" : ""
+    selected ? "is-selected" : "",
+    fresh ? "is-fresh" : ""
   ].filter(Boolean).join(" ");
-  const label = cardName(card);
+  const label = cardName(card) + (fresh ? ", nieuw" : "");
   return (
     <span className="card-slot">
       {onSelect ? (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { assignmentForRound, describeAssignment, totalScore } from "../../engine";
 import type { Action, Card, GameState } from "../../engine";
 import { cardName } from "../../modules/labels";
@@ -25,6 +25,10 @@ interface PendingJoker {
   readonly joker: Card;
 }
 
+// Weggooien staat op de plek van Kopen: zo lang na het pakken telt een tik daar niet,
+// anders gooit dubbel tikken meteen een kaart weg.
+const DOUBLE_TAP_MS = 600;
+
 interface Choice {
   readonly label: string;
   readonly run: () => void;
@@ -36,6 +40,9 @@ export function GameTable({ state, moves, act }: GameTableProps) {
   const [choices, setChoices] = useState<readonly Choice[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [showScores, setShowScores] = useState(false);
+  // De kaarten die je had voor het pakken; wat daar niet bij zit, is de nieuwe kaart.
+  const [handBefore, setHandBefore] = useState<readonly string[] | null>(null);
+  const drawnAt = useRef(0);
 
   const me = state.players[HUMAN];
   const myTurn = state.currentPlayer === HUMAN;
@@ -43,6 +50,7 @@ export function GameTable({ state, moves, act }: GameTableProps) {
   const canPlay = myTurn && state.phase === "play";
   const top = state.discardPile[state.discardPile.length - 1];
   const single = selected.length === 1 ? selected[0] : null;
+  const drawn = canPlay && handBefore !== null ? me.hand.find((card) => !handBefore.includes(card.id)) : undefined;
 
   const clear = () => {
     setSelected([]);
@@ -56,7 +64,17 @@ export function GameTable({ state, moves, act }: GameTableProps) {
     else setMessage(problem);
   };
   // De gekozen kaarten blijven gekozen, zodat je na het pakken meteen verder kunt.
-  const draw = (type: "drawStock" | "buyDiscard") => setMessage(act({ type }));
+  const draw = (type: "drawStock" | "buyDiscard") => {
+    const problem = act({ type });
+    setMessage(problem);
+    if (problem !== null) return;
+    setHandBefore(me.hand.map((card) => card.id));
+    drawnAt.current = Date.now();
+  };
+  const discard = (card: Card) => {
+    if (Date.now() - drawnAt.current < DOUBLE_TAP_MS) return;
+    perform({ type: "discard", cardId: card.id });
+  };
   const toggle = (card: Card) => {
     if (pending?.card.id === card.id) return;
     setChoices([]);
@@ -123,7 +141,7 @@ export function GameTable({ state, moves, act }: GameTableProps) {
 
   let status = state.players[state.currentPlayer].name + " is aan de beurt.";
   if (canDraw) status = "Jouw beurt. Pak een kaart.";
-  if (canPlay) status = me.isOut ? "Leg neer, leg aan of gooi een kaart weg." : "Kies kaarten om neer te leggen, of 1 om weg te gooien.";
+  if (canPlay) status = drawn !== undefined ? "Je pakte " + cardName(drawn) + ". Leg neer of gooi 1 kaart weg." : me.isOut ? "Leg neer, leg aan of gooi een kaart weg." : "Kies kaarten om neer te leggen, of 1 om weg te gooien.";
   if (pending !== null) status = "Waar komt de joker? Tik op een combinatie op tafel, of kies kaarten uit je hand.";
 
   return (
@@ -187,6 +205,7 @@ export function GameTable({ state, moves, act }: GameTableProps) {
             <Hand
               cards={pending === null ? me.hand : me.hand.filter((card) => card.id !== pending.card.id)}
               selected={selected}
+              fresh={drawn}
               onToggle={toggle}
             />
           </>
@@ -210,7 +229,7 @@ export function GameTable({ state, moves, act }: GameTableProps) {
                 ? <button type="button" className="button" onClick={layOffSingle}>Aanleggen</button>
                 : <button type="button" className="button" disabled={selected.length < (pending === null ? 3 : 2)} onClick={lay}>Neerleggen</button>}
               {pending === null ? (
-                <button type="button" className="button" disabled={single === null} onClick={() => single && perform({ type: "discard", cardId: single.id })}>Weggooien</button>
+                <button type="button" className="button" disabled={single === null} onClick={() => single && discard(single)}>Weggooien</button>
               ) : null}
             </>
           ) : null}

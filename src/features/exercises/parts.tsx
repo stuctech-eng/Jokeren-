@@ -51,10 +51,12 @@ export function Solution({ melds }: { melds: readonly MeldProposal[] }) {
 interface HandProps {
   readonly cards: readonly Card[];
   readonly selected?: readonly Card[];
+  // De kaart die je net hebt gepakt.
+  readonly fresh?: Card;
   readonly onToggle?: (card: Card) => void;
 }
 
-export function Hand({ cards, selected = [], onToggle }: HandProps) {
+export function Hand({ cards, selected = [], fresh, onToggle }: HandProps) {
   const [mode, setMode] = useState<SortMode>("suit");
   return (
     <>
@@ -67,6 +69,7 @@ export function Hand({ cards, selected = [], onToggle }: HandProps) {
           <PlayingCard
             key={card.id}
             card={card}
+            fresh={card.id === fresh?.id}
             selected={selected.some((other) => other.id === card.id)}
             onSelect={onToggle ? () => onToggle(card) : undefined}
           />

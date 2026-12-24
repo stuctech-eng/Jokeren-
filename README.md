@@ -4,7 +4,7 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 ## Status
 
-- Versie: 0.6.2
+- Versie: 0.6.3
 - Bezig: fase 5 (potjes tegen de computer), eerste niveau speelbaar
 - Klaar: fase 1 (spelregels), fase 2 (spelmotor), fase 3 (leren spelen) en fase 4 (slimmer spelen)
 - React, Vite en TypeScript, als PWA; werkt ook offline
@@ -87,4 +87,4 @@ Deze punten zijn nog niet besproken. Zo werkt de motor nu:
     npm test
     npm run build
 
-In de app: onderaan het startscherm staat Versie - controle, met fouten, startgetallen van vragen en toestelgegevens.
+In de app: onderaan het startscherm staat Versie - controle, met fouten, startgetallen van vragen, de laatste zetten van een potje en toestelgegevens.

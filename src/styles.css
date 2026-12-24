@@ -145,6 +145,8 @@ button.card { cursor: pointer; transition: transform 120ms ease-out; }
 .card.is-joker { color: var(--joker); }
 .card.is-selected { transform: translateY(-0.375rem); box-shadow: 0 0 0 3px var(--brass); }
 
+.card.is-fresh { background: #ffe08a; }
+
 .card-rank {
   position: absolute;
   top: 6%;

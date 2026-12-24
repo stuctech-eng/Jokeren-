@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { applyAction, createGame, startNextRound } from "../../engine";
 import type { Action, GameState } from "../../engine";
 import { chooseAction } from "../../modules/computer/computerPlayer";
+import { cardName } from "../../modules/labels";
 import { describeAction } from "../../modules/table/describe";
 import { log, logError } from "../../services/diagnostics";
 import { loadGame, saveGame } from "../../services/savedGame";
@@ -24,6 +25,13 @@ export interface Play extends Table {
   readonly stop: () => void;
 }
 
+// Alleen je eigen kaart; wat een ander van de stapel pakt blijft geheim.
+function drawnByHuman(after: GameState, action: Action, player: number): string {
+  if (action.type !== "drawStock" || player !== HUMAN) return "";
+  const { hand } = after.players[HUMAN];
+  return " (" + cardName(hand[hand.length - 1]) + ")";
+}
+
 export function isComputerTurn(state: GameState): boolean {
   return (state.phase === "draw" || state.phase === "play") && state.currentPlayer !== HUMAN;
 }
@@ -39,9 +47,11 @@ export function usePlay(): Play {
     const next = applyAction(from.state, action, Math.random);
     if (!next.ok) return next.reason;
     const player = from.state.currentPlayer;
+    const move = describeAction(from.state, action);
+    log("zet", from.state.players[player].name + ": " + move + drawnByHuman(next.value, action, player));
     setTable({
       state: next.value,
-      moves: player === HUMAN ? from.moves : { ...from.moves, [player]: describeAction(from.state, action) }
+      moves: player === HUMAN ? from.moves : { ...from.moves, [player]: move }
     });
     return null;
   };
