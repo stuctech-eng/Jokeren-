@@ -2,7 +2,7 @@ import { createCountPoints } from "../../modules/exercises";
 import type { CountPointsQuestion } from "../../modules/exercises";
 import { PlayingCard } from "../../ui/PlayingCard";
 import { Screen } from "../../ui/Screen";
-import { Feedback, NextButton, Score } from "./parts";
+import { Feedback, gradeOf, NextButton, Score } from "./parts";
 import { useExercise } from "./useExercise";
 
 export function CountPointsScreen() {
@@ -27,7 +27,7 @@ export function CountPointsScreen() {
         ))}
       </div>
       {answer === null ? null : (
-        <Feedback correct={answer === question.answer}>
+        <Feedback grade={gradeOf(answer === question.answer)}>
           <p>{question.points.join(" + ")} = {question.answer} punten.</p>
           {answer === question.answer ? null : <p>Jij koos {answer}.</p>}
         </Feedback>

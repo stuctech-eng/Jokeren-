@@ -16,9 +16,12 @@ export interface WhatToDiscardQuestion {
   readonly advice: DiscardAdvice;
 }
 
+// almost: even goed om uit te komen, maar je houdt meer punten over.
+export type DiscardGrade = "right" | "almost" | "wrong";
+
 export interface WhatToDiscardResult {
   readonly chosen: DiscardOption;
-  readonly correct: boolean;
+  readonly grade: DiscardGrade;
   readonly message: string;
   readonly alsoGood: readonly string[];
 }
@@ -48,11 +51,14 @@ export function checkWhatToDiscard(question: WhatToDiscardQuestion, card: Card):
   const alsoGood = [...new Set(goodNames)].filter((name) => !shown.includes(name));
   let message = "Die kun je het beste missen.";
   if (chosen.good && chosen !== best) message = "Een goede keuze. Het scheelt bijna niets met de beste.";
-  if (!chosen.good) {
+  let grade: DiscardGrade = "right";
+  if (!chosen.good && chosen.keepsChance) {
+    grade = "almost";
     message =
-      chosen.keepsChance
-        ? "Je kans blijft ongeveer gelijk, maar je houdt meer punten in je hand."
-        : "Deze kaart kun je nog gebruiken om uit te komen.";
+      "Voor het uitkomen maakt het bijna niets uit. Alleen als een ander eerder uit is, houd je meer punten over.";
+  } else if (!chosen.good) {
+    grade = "wrong";
+    message = "Deze kaart kun je nog gebruiken om uit te komen.";
   }
-  return { chosen, correct: chosen.good, message, alsoGood };
+  return { chosen, grade, message, alsoGood };
 }

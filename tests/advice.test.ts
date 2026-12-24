@@ -48,6 +48,14 @@ describe("advies", () => {
     for (const id of ids) expect(["schoppen-14-1", "harten-10-1", "klaveren-13-1", "ruiten-9-1"]).toContain(id);
     expect(ids).toContain("schoppen-14-1");
   });
+  // Hand van Dick, 24-12-2026: deze kaart kreeg ten onrechte "Niet goed".
+  it("spel 5: een kaart met minstens zoveel kans is niet fout", () => {
+    const { options } = advise(5, "h7 h10 hH k4 k10 r3 r4 r6 rH rA s3 s8 sV J1");
+    const grades = (id: string) => options.find((option) => option.card.id === id)!;
+    expect(grades("schoppen-3-1").keepsChance).toBe(true);
+    expect(grades("ruiten-14-1").good).toBe(true);
+    expect(grades("ruiten-4-1").keepsChance).toBe(false);
+  });
   it("spel 6: breek een bijna compleet rijtje niet af", () => {
     const { options } = advise(6, "h4 h5 h6 h7 h8 s2 k3 r9 sB kB rV sH kA r3");
     for (const option of options) {
@@ -74,10 +82,11 @@ describe("advies", () => {
       const question = createWhatToDiscard(createSeededRandom(seed), round);
       expect(question.hand).toHaveLength(14);
       expect(findWayOut(question.hand, assignmentForRound(round))).toBeNull();
-      expect(checkWhatToDiscard(question, question.advice.best.card).correct).toBe(true);
+      expect(checkWhatToDiscard(question, question.advice.best.card).grade).toBe("right");
       for (const option of question.advice.options) {
         const result = checkWhatToDiscard(question, option.card);
-        expect(result.correct).toBe(option.good);
+        expect(result.grade === "right").toBe(option.good);
+        expect(result.grade === "wrong").toBe(!option.keepsChance);
         expect(option.chance).toBeLessThanOrEqual(question.advice.best.chance + 0.0301);
         if (!option.keepsChance) expect(option.chance).toBeLessThan(question.advice.best.chance);
       }

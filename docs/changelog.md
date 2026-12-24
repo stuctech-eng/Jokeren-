@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 (24-12-2026)
+
+- Eerlijker oordeel bij Wat gooi je weg?: nieuw is Kan iets beter, voor een keuze die je kans niet kost maar wel punten
+- Oorzaak: een keuze met gelijke of zelfs hogere kans werd Niet goed genoemd om een klein verschil in punten
+
 ## 0.4.0 (24-12-2026)
 
 - Nieuwe oefening: Wat gooi je weg?, met berekend advies

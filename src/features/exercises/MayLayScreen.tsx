@@ -2,7 +2,7 @@ import { createMayLay } from "../../modules/exercises";
 import type { MayLayQuestion } from "../../modules/exercises";
 import { PlayingCard } from "../../ui/PlayingCard";
 import { Screen } from "../../ui/Screen";
-import { Feedback, NextButton, Score } from "./parts";
+import { Feedback, gradeOf, NextButton, Score } from "./parts";
 import { useExercise } from "./useExercise";
 
 export function MayLayScreen() {
@@ -25,7 +25,7 @@ export function MayLayScreen() {
         {question.meld.cards.map((card) => <PlayingCard key={card.id} card={card} />)}
       </div>
       {answer === null ? null : (
-        <Feedback correct={answer === question.allowed}>
+        <Feedback grade={gradeOf(answer === question.allowed)}>
           <p>{question.allowed ? "Dit mag." : "Dit mag niet."} {question.explanation}</p>
         </Feedback>
       )}

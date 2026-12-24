@@ -4,7 +4,7 @@ import type { BuyOrNotQuestion } from "../../modules/exercises";
 import { cardName } from "../../modules/labels";
 import { PlayingCard } from "../../ui/PlayingCard";
 import { Screen } from "../../ui/Screen";
-import { Feedback, Hand, NextButton, Score, Solution } from "./parts";
+import { Feedback, gradeOf, Hand, NextButton, Score, Solution } from "./parts";
 import { useExercise } from "./useExercise";
 
 export function BuyOrNotScreen() {
@@ -34,7 +34,7 @@ export function BuyOrNotScreen() {
       <h2>Jouw hand</h2>
       <Hand cards={question.hand} />
       {answer === null ? null : (
-        <Feedback correct={answer === helps}>
+        <Feedback grade={gradeOf(answer === helps)}>
           <p>{helps ? "Met " + name + " kom je meteen uit." : "Met " + name + " kom je nog niet uit."}</p>
           {question.solution === null
             ? <p>Kopen mag wel, maar dan betaal je voor een kaart die je misschien later nodig hebt.</p>

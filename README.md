@@ -4,7 +4,7 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 ## Status
 
-- Versie: 0.4.0
+- Versie: 0.4.1
 - Bezig: fase 4 (slimmer spelen), eerste oefening klaar
 - Klaar: fase 1 (spelregels), fase 2 (spelmotor) en fase 3 (leren spelen)
 - React, Vite en TypeScript, als PWA; werkt ook offline
@@ -22,7 +22,8 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 - Voor elke kaart speelt de app dezelfde 1000 reeksen van 5 beurten verder (500 bij spel 7)
 - Eerst telt de kans om uit te komen, daarna het aantal punten dat overblijft
-- Keuzes die bijna niets schelen zijn allemaal goed (kans: 3 op de 100, minder bij kleine kansen; punten: 3)
+- Kost je keuze kans, dan is hij niet goed (marge: 3 op de 100, minder bij kleine kansen)
+- Blijft je kans gelijk, dan wegen kans en punten samen: 1% kans telt als 1 punt. Tot 3 punten verschil is goed, daarboven kan het iets beter
 - Een kaart die net zo duur is als de beste keuze en je kans niet kost, is ook goed
 - Het blijft een schatting: alleen pakken van de stapel, zonder tegenstanders of kaarten op tafel
 

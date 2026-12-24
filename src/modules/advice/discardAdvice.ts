@@ -14,7 +14,7 @@ const SAMPLES_ALL = 500;
 // Bij een kleine kans telt een klein verschil zwaarder, vandaar ook een deel van de beste kans.
 const CHANCE_MARGIN = 0.03;
 const CHANCE_MARGIN_SHARE = 0.15;
-const POINTS_MARGIN = 3;
+const VALUE_MARGIN = 3;
 
 export interface DiscardOption {
   readonly card: Card;
@@ -30,6 +30,11 @@ export interface DiscardOption {
 export interface DiscardAdvice {
   readonly best: DiscardOption;
   readonly options: readonly DiscardOption[];
+}
+
+// Weegt kans en punten samen: 1% meer kans telt even zwaar als 1 punt minder. Lager is beter.
+function weigh(result: { readonly chance: number; readonly points: number }): number {
+  return result.points - result.chance * 100;
 }
 
 // Hoe nuttig is een kaart voor de opdracht? Hoger is nuttiger.
@@ -155,13 +160,13 @@ export function adviseDiscard(
   const topChance = Math.max(...results.map((result) => result.chance));
   const lowestChance = topChance - Math.min(CHANCE_MARGIN, topChance * CHANCE_MARGIN_SHARE);
   const contenders = results.filter((result) => result.chance >= lowestChance);
-  const leader = contenders.reduce((a, b) => (b.points < a.points ? b : a));
+  const leader = contenders.reduce((a, b) => (weigh(b) < weigh(a) ? b : a));
   const options = results.map((result) => {
     const keepsChance = contenders.includes(result);
     // Een kaart die net zo duur is als de beste keuze is ook goed: het verschil in punten
     // komt dan alleen door de vaste speelwijze in de beurten erna.
     const cheapEnough =
-      result.points <= leader.points + POINTS_MARGIN ||
+      weigh(result) <= weigh(leader) + VALUE_MARGIN ||
       cardPenalty(result.card) >= cardPenalty(leader.card);
     return { ...result, keepsChance, good: keepsChance && cheapEnough };
   });

@@ -38,7 +38,7 @@ export function WhatToDiscardScreen() {
   const submit = () => {
     if (selected === null) return;
     const result = checkWhatToDiscard(question, selected);
-    exercise.submit(result, result.correct);
+    exercise.submit(result, result.grade === "right");
   };
   const next = () => {
     setSelected(null);
@@ -62,7 +62,7 @@ export function WhatToDiscardScreen() {
         onToggle={answer === null ? setSelected : undefined}
       />
       {answer === null ? null : (
-        <Feedback correct={answer.correct}>
+        <Feedback grade={answer.grade}>
           <p>{answer.message}</p>
           <p>Gemiddeld na {TURNS_AHEAD} beurten:</p>
           <Comparison chosen={answer.chosen} best={question.advice.best} />

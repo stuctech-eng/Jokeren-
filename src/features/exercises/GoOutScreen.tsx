@@ -5,7 +5,7 @@ import { cardName } from "../../modules/labels";
 import { checkGoOut, createGoOut } from "../../modules/exercises";
 import type { GoOutQuestion, GoOutResult } from "../../modules/exercises";
 import { Screen } from "../../ui/Screen";
-import { Feedback, Hand, NextButton, Score, Solution } from "./parts";
+import { Feedback, gradeOf, Hand, NextButton, Score, Solution } from "./parts";
 import { useExercise } from "./useExercise";
 
 export function GoOutScreen({ round }: { round?: number }) {
@@ -59,7 +59,7 @@ export function GoOutScreen({ round }: { round?: number }) {
       </p>
       <Hand cards={question.hand} selected={selected} onToggle={answer === null ? toggle : undefined} />
       {answer === null ? null : (
-        <Feedback correct={answer.correct}>
+        <Feedback grade={gradeOf(answer.correct)}>
           <p>{answer.message}</p>
           {answer.correct || answer.solution === null ? null : (
             <p>

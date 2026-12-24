@@ -5,19 +5,31 @@ import { sortHand } from "../../modules/sorting";
 import type { SortMode } from "../../modules/sorting";
 import { PlayingCard } from "../../ui/PlayingCard";
 
+export function gradeOf(correct: boolean): Grade {
+  return correct ? "right" : "wrong";
+}
+
 export function Score({ right, total }: { right: number; total: number }) {
   if (total === 0) return null;
   return <span className="score">{right} van {total} goed</span>;
 }
 
-export function Feedback({ correct, children }: { correct: boolean; children: ReactNode }) {
+export type Grade = "right" | "almost" | "wrong";
+
+const GRADE_TITLES: Record<Grade, string> = {
+  right: "Goed",
+  almost: "Kan iets beter",
+  wrong: "Niet goed"
+};
+
+export function Feedback({ grade, children }: { grade: Grade; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.scrollIntoView({ block: "nearest" });
   }, []);
   return (
-    <div ref={ref} role="status" className={"notice " + (correct ? "is-right" : "is-wrong")}>
-      <strong>{correct ? "Goed" : "Niet goed"}</strong>
+    <div ref={ref} role="status" className={"notice is-" + grade}>
+      <strong>{GRADE_TITLES[grade]}</strong>
       {children}
     </div>
   );
