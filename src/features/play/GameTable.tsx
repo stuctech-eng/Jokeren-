@@ -15,6 +15,7 @@ import { HUMAN } from "./usePlay";
 interface GameTableProps {
   readonly state: GameState;
   readonly moves: Readonly<Record<number, string>>;
+  readonly level: number;
   readonly act: (action: Action) => string | null;
 }
 
@@ -34,7 +35,7 @@ interface Choice {
   readonly run: () => void;
 }
 
-export function GameTable({ state, moves, act }: GameTableProps) {
+export function GameTable({ state, moves, level, act }: GameTableProps) {
   const [selected, setSelected] = useState<readonly Card[]>([]);
   const [pending, setPending] = useState<PendingJoker | null>(null);
   const [choices, setChoices] = useState<readonly Choice[]>([]);
@@ -180,7 +181,7 @@ export function GameTable({ state, moves, act }: GameTableProps) {
                 {top === undefined ? <span className="card is-empty" /> : <PlayingCard card={top} />}
                 <span>Kopen, stuiver</span>
               </button>
-              <p>Pot: {formatMoney(state.pot)}<br />Jij: {totalScore(me)} punten</p>
+              <p>Pot: {formatMoney(state.pot)}<br />Jij: {totalScore(me)} punten<br />Niveau {level}</p>
             </div>
 
             {state.table.length === 0 ? null : (

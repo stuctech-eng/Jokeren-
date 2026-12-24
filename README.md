@@ -4,8 +4,8 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 ## Status
 
-- Versie: 0.6.3
-- Bezig: fase 5 (potjes tegen de computer), eerste niveau speelbaar
+- Versie: 0.7.0
+- Bezig: fase 5 (potjes tegen de computer), met 5 niveaus die zich aanpassen
 - Klaar: fase 1 (spelregels), fase 2 (spelmotor), fase 3 (leren spelen) en fase 4 (slimmer spelen)
 - React, Vite en TypeScript, als PWA; werkt ook offline
 - Nog geen Firebase: de score van oefeningen telt per keer en wordt niet bewaard
@@ -18,6 +18,9 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 - Joker ruilen: kies de echte kaart en tik op de combinatie met de joker
 - Tip geeft advies voor de zet die je nu kunt doen
 - Het potje wordt op het toestel bewaard (localStorage)
+- 5 niveaus. Na elk spel schuift je score iets op; winnen van meer spelers telt zwaarder, een vastgelopen spel telt niet
+- Score 345 betekent niveau 3, 45% op weg naar niveau 4. Je begint op niveau 3
+- Hogere niveaus maken minder fouten; ze krijgen geen betere kaarten
 - Computerspelers zien alleen hun eigen kaarten, de tafel en de open kaart
 
 ## Oefeningen

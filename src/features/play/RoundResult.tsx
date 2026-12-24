@@ -1,11 +1,15 @@
 import { assignmentForRound, describeAssignment, winners } from "../../engine";
 import type { GameState } from "../../engine";
 import { Screen } from "../../ui/Screen";
+import type { LevelChange, Progress } from "../../modules/progress/level";
+import { LevelResult } from "./LevelView";
 import { ScoreTable } from "./ScoreTable";
 import { HUMAN } from "./usePlay";
 
 interface RoundResultProps {
   readonly state: GameState;
+  readonly progress: Progress;
+  readonly change: LevelChange | null;
   readonly onNext: () => void;
   readonly onStop: () => void;
 }
@@ -14,7 +18,7 @@ function joinNames(names: readonly string[]): string {
   return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " en " + names[names.length - 1];
 }
 
-export function RoundResult({ state, onNext, onStop }: RoundResultProps) {
+export function RoundResult({ state, progress, change, onNext, onStop }: RoundResultProps) {
   const winner = state.players.findIndex((player) => player.hand.length === 0);
   const isLast = state.phase === "gameEnd";
   const potWinners = winners(state);
@@ -43,6 +47,7 @@ export function RoundResult({ state, onNext, onStop }: RoundResultProps) {
           </strong>
         </p>
       ) : null}
+      <LevelResult progress={progress} change={change} />
       <ScoreTable state={state} />
       {isLast ? null : (
         <p>Opdracht voor spel {state.round + 1}: {describeAssignment(assignmentForRound(state.round + 1)).toLowerCase()}.</p>

@@ -10,7 +10,7 @@ Na elke fase volgt eerst een GO.
    - Is hij een stuiver waard: klaar
    - Joker inzetten of bewaren: vervallen, meteen uitkomen was in de meting altijd minstens zo goed; staat als tip bij de spelregels
 5. Oefenpotjes tegen de computer
-   - Speelbaar potje op 1 niveau: klaar, wacht op beoordeling
-   - Moeilijkere tegenstanders
+   - Speelbaar potje: klaar
+   - 5 niveaus die zich aanpassen: klaar, wacht op beoordeling
 6. Voortgang per onderdeel
 7. Tegenstanders lezen

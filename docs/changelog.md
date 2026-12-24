@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 (24-12-2026)
+
+- 5 niveaus die zich na elk spel aanpassen, met score, balk en level up
+- Gemeten winst per niveau tegen niveau 5 (1 tegen 1, 2800 spellen): 19, 29, 39, 42 en 49 procent
+- Kaarten tellen, onthouden wat een ander koopt en potjes doorrekenen maakten de computer niet meetbaar sterker en zitten er daarom niet in
+- 137 tests
+
 ## 0.6.3 (24-12-2026)
 
 - De kaart die je pakt valt nu op: hij is geel en de naam staat onderaan

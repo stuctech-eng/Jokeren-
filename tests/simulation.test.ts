@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { applyAction, buildMeld, createGame, createSeededRandom, handPenalty, startNextRound } from "../src/engine";
 import type { GameState } from "../src/engine";
 import { chooseAction } from "../src/modules/computer/computerPlayer";
+import { LEVELS } from "../src/modules/computer/levels";
 
 const GAMES = 60;
 const MAX_ACTIONS = 40000;
@@ -33,7 +34,7 @@ it("speelt volledige potjes zonder fouten", { timeout: 600000 }, () => {
         state = next.value;
         continue;
       }
-      const action = chooseAction(state, random);
+      const action = chooseAction(state, random, LEVELS[(seed + state.currentPlayer) % LEVELS.length].skill);
       const next = applyAction(state, action, random);
       if (!next.ok) throw new Error("Potje " + seed + ": " + next.reason);
       state = next.value;

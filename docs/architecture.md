@@ -6,8 +6,10 @@ Volgorde: Engine, Module, Service, Feature, UI.
 - src/modules: vragen maken en nakijken, teksten bij kaarten, sorteren
 - src/modules/advice: rekenkern voor strategie-advies. tally.ts is een snelle telversie van de regels en wordt in de tests vergeleken met de engine
 - src/modules/computer: computerspeler, ook gebruikt in de simulatietest
+- src/modules/computer/levels.ts: instellingen en gemeten sterkte per niveau. Wijzig je een niveau, meet dan de winst opnieuw en pas strength aan
+- src/modules/progress: niveau en score van de speler (Elo, met het aantal tegenstanders)
 - src/modules/table: gekozen kaarten omzetten in zetten, tips en teksten tijdens een potje
-- src/services: meldingen (diagnostics), offline gebruik, navigatie, potje bewaren
+- src/services: meldingen (diagnostics), offline gebruik, navigatie, potje en niveau bewaren
 - src/features: schermen
 - src/ui: bouwstenen zoals een speelkaart
 
