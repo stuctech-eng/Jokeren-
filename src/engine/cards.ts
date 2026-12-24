@@ -48,8 +48,8 @@ export function createDeck(): Card[] {
   return cards;
 }
 
-export function shuffle(cards: readonly Card[], random: Random): Card[] {
-  const result = [...cards];
+export function shuffle<T>(items: readonly T[], random: Random): T[] {
+  const result = [...items];
   for (let i = result.length - 1; i > 0; i -= 1) {
     const j = Math.floor(random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];

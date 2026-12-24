@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 (24-12-2026)
+
+- Startscherm met vier oefeningen en de 7 spellen
+- Spelregels met kaartvoorbeelden
+- Oefeningen: Mag dit?, Kun je uitkomen?, Kopen of niet?, Punten tellen
+- Installeerbaar op het beginscherm en offline te gebruiken
+- Controlescherm met fouten en toestelgegevens
+- 96 tests
+
+### Opgelost tijdens het bouwen
+
+- Wisselen van scherm kon in nieuwe browsers vastlopen. Oorzaak: scrollTo geeft daar een waarde terug, die React als opruimfunctie zag.
+- Offline bleef het scherm leeg. Oorzaak: de cache vergeleek ook de Vary-header en vond de bestanden niet.
+
 ## 0.2.0 (24-12-2026)
 
 - Aas telt nu als 10 punten in plaats van 11

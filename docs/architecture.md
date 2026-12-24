@@ -1,6 +1,16 @@
 # Architectuur
 
-Volgorde: Engine, Module, Service, Feature, UI. Fase 2 bevat alleen de engine.
+Volgorde: Engine, Module, Service, Feature, UI.
+
+- src/engine: spelregels
+- src/modules: vragen maken en nakijken, teksten bij kaarten, sorteren
+- src/services: meldingen (diagnostics), offline gebruik, navigatie
+- src/features: schermen
+- src/ui: bouwstenen zoals een speelkaart
+
+Elke vraag komt uit een startgetal. Dat staat in het controlescherm, zodat een vraag precies na te maken is. De engine bepaalt altijd het goede antwoord.
+
+## Engine
 
 De engine staat in src/engine, heeft geen afhankelijkheden en weet niets van schermen of opslag.
 

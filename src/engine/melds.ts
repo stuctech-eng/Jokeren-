@@ -13,7 +13,7 @@ export interface SetMeld {
   readonly cards: readonly Card[];
 }
 
-// Opeenvolgend in een soort. cards[i] staat op de plek van waarde startRank + i.
+// Opeenvolgend in 1 soort. cards[i] staat op de plek van waarde startRank + i.
 export interface RunMeld {
   readonly type: "run";
   readonly suit: Suit;
@@ -40,7 +40,7 @@ export function buildSet(cards: readonly Card[]): Result<SetMeld> {
     return failure("Alle kaarten in een set moeten dezelfde waarde hebben.");
   }
   if (new Set(normals.map((card) => card.suit)).size !== normals.length) {
-    return failure("In een set mag elke soort maar een keer voorkomen.");
+    return failure("In een set mag elke soort maar 1 keer voorkomen.");
   }
   return success({ type: "set", rank, cards: [...cards] });
 }
@@ -57,7 +57,7 @@ export function buildRun(cards: readonly Card[]): Result<RunMeld> {
   for (let i = 0; i < cards.length; i += 1) {
     const card = cards[i];
     if (isJoker(card)) continue;
-    if (card.suit !== first.suit) return failure("Een rijtje bestaat uit een soort.");
+    if (card.suit !== first.suit) return failure("Een rijtje bestaat uit 1 soort.");
     if (card.rank !== startRank + i) return failure("De kaarten sluiten niet op elkaar aan.");
   }
   return success({ type: "run", suit: first.suit, startRank, cards: [...cards] });

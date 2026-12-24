@@ -4,9 +4,22 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 ## Status
 
-- Versie: 0.2.0
-- Klaar: fase 1 (spelregels) en fase 2 (spelmotor met tests)
-- Nog geen schermen, dus nog niet geschikt om op Vercel te zetten
+- Versie: 0.3.0
+- Klaar: fase 1 (spelregels), fase 2 (spelmotor) en fase 3 (leren spelen)
+- React, Vite en TypeScript, als PWA; werkt ook offline
+- Nog geen Firebase: de score telt per oefening en wordt niet bewaard
+
+## Oefeningen
+
+- Mag dit?: mag je deze kaarten neerleggen
+- Kun je uitkomen?: zoek de goede kaarten, per spel of door elkaar
+- Kopen of niet?: kom je meteen uit met de open kaart
+- Punten tellen: wat schrijf je op als je verliest
+
+## Op Vercel zetten
+
+- Project importeren; Vercel herkent Vite vanzelf (build: npm run build, map: dist)
+- Geen instellingen of sleutels nodig
 
 ## Spelregels
 
@@ -49,3 +62,6 @@ Deze punten zijn nog niet besproken. Zo werkt de motor nu:
     npm install
     npm run typecheck
     npm test
+    npm run build
+
+In de app: onderaan het startscherm staat Versie - controle, met fouten, startgetallen van vragen en toestelgegevens.

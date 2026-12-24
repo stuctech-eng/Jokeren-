@@ -21,7 +21,7 @@ export function assignmentForRound(round: number): Assignment {
 }
 
 export function describeAssignment(assignment: Assignment): string {
-  if (assignment.kind === "all") return "Alles in een keer uit";
+  if (assignment.kind === "all") return "Alles in 1 keer uit";
   return assignment.size + (assignment.type === "set" ? " dezelfde" : " achter elkaar");
 }
 
