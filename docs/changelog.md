@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.2.0 (24-12-2026)
+
+- Aas telt nu als 10 punten in plaats van 11
+- Kopen kost een stuiver, die gaat in de pot
+- De winnaar van een spel krijgt van elke verliezer een dubbeltje
+- Na spel 7 gaat de pot naar de speler met de minste punten
+- De simulatie controleert na elke zet of het geld klopt
+- 83 tests
+
+## 0.1.0 (22-12-2026)
+
+- Spelregels vastgelegd in README.md
+- Spelmotor toegevoegd in src/engine
+- 80 tests, waaronder een simulatie van 60 volledige potjes
+- Eenmalig 3000 potjes (21000 spellen) gesimuleerd zonder ongeldige zetten of verdwenen kaarten
+
+### Gevonden tijdens het testen
+
+- Een spel kan vastlopen. Oorzaak: alleen volle sets op tafel en iedereen heeft nog 1 of 2 kaarten, dus niemand kan nog aanleggen of een nieuwe combinatie maken. In de simulatie gebeurde dit in 101 van 21000 spellen, alleen in spel 1 en 2. De motor stopt het spel nu; hoe er dan geteld wordt is nog ONBEVESTIGD.
