@@ -7,6 +7,7 @@ import { WhatToDiscardScreen } from "./features/exercises/WhatToDiscardScreen";
 import { WorthBuyingScreen } from "./features/exercises/WorthBuyingScreen";
 import { DebugScreen } from "./features/debug/DebugScreen";
 import { HomeScreen } from "./features/home/HomeScreen";
+import { PlayScreen } from "./features/play/PlayScreen";
 import { RulesScreen } from "./features/rules/RulesScreen";
 import { useRoute } from "./services/router";
 
@@ -34,5 +35,7 @@ export function App() {
       return <WhatToDiscardScreen />;
     case "worthBuying":
       return <WorthBuyingScreen />;
+    case "play":
+      return <PlayScreen />;
   }
 }

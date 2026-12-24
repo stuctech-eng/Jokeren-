@@ -68,6 +68,7 @@ export function RulesScreen() {
         <h2>De joker</h2>
         <p>Een joker vervangt elke kaart. Heb je de echte kaart, dan mag je de joker van tafel ruilen. Je gebruikt hem dan meteen weer.</p>
         <Example cards={[["harten", 5], "joker", ["harten", 7]]} allowed text="De joker is hier harten 6." />
+        <p><strong>Tip:</strong> kun je uitkomen met je joker, wacht dan niet. In onze proefpotjes was wachten gemiddeld nooit beter.</p>
       </section>
 
       <section className="rule">

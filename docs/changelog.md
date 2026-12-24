@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.1 (24-12-2026)
+
+- Schermen beginnen lager en de bovenbalk blijft staan. Oorzaak: de iPhone maakt de bovenrand wazig tot onder de statusbalk, en de app hield alleen rekening met de statusbalk zelf
+
+## 0.6.0 (24-12-2026)
+
+- Nieuw: hele potjes tegen 1 tot 3 computerspelers, met tips en bewaren op het toestel
+- Tip bij de spelregels: kun je uitkomen met je joker, wacht dan niet
+- De simulatietest gebruikt nu dezelfde computerspeler als de app
+- 130 tests
+
 ## 0.5.0 (24-12-2026)
 
 - Nieuwe oefening: Is hij een stuiver waard?, kopen of van de stapel pakken met berekend advies

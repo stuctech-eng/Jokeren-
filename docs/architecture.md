@@ -5,7 +5,9 @@ Volgorde: Engine, Module, Service, Feature, UI.
 - src/engine: spelregels
 - src/modules: vragen maken en nakijken, teksten bij kaarten, sorteren
 - src/modules/advice: rekenkern voor strategie-advies. tally.ts is een snelle telversie van de regels en wordt in de tests vergeleken met de engine
-- src/services: meldingen (diagnostics), offline gebruik, navigatie
+- src/modules/computer: computerspeler, ook gebruikt in de simulatietest
+- src/modules/table: gekozen kaarten omzetten in zetten, tips en teksten tijdens een potje
+- src/services: meldingen (diagnostics), offline gebruik, navigatie, potje bewaren
 - src/features: schermen
 - src/ui: bouwstenen zoals een speelkaart
 
@@ -31,4 +33,3 @@ De engine staat in src/engine, heeft geen afhankelijkheden en weet niets van sch
 - Joker ruilen en opnieuw gebruiken is een zet, zodat een geruilde joker nooit in de hand blijft.
 - isStuck herkent een spel dat niet meer kan eindigen.
 - GameState bevat alle handen. Een UI mag de handen van tegenstanders niet tonen.
-- De testspeler in tests/support/bot.ts is geen strategie-advies.

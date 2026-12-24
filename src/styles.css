@@ -14,6 +14,8 @@
   --wrong: #ffe1d9;
   --wrong-ink: #7c1d0c;
   --card-width: 3.7rem;
+  /* De iPhone maakt de bovenrand wazig tot iets onder de statusbalk, vandaar de extra ruimte. */
+  --top-space: calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 1rem));
   color-scheme: dark;
 }
 
@@ -38,6 +40,7 @@ h1 { font-size: 1.75rem; line-height: 1.15; text-wrap: balance; }
 h2 { font-size: 1.25rem; line-height: 1.25; }
 a { color: inherit; }
 button { font: inherit; touch-action: manipulation; }
+a, button { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
 
 .screen {
@@ -46,16 +49,20 @@ button { font: inherit; touch-action: manipulation; }
   min-height: 100dvh;
   max-width: 40rem;
   margin: 0 auto;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 .bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 3.25rem;
-  padding: 0 1rem;
+  min-height: calc(3.25rem + var(--top-space));
+  padding: var(--top-space) 1rem 0;
+  background: var(--table);
 }
 
 .back {
@@ -168,7 +175,7 @@ button.card { cursor: pointer; transition: transform 120ms ease-out; }
 .card-note { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Startscherm */
-.home { gap: 2rem; padding-top: 1.5rem; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+.home { gap: 2rem; padding-top: calc(1.5rem + var(--top-space)); padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 .home-head h1 { font-size: 2.25rem; }
 .home-head p, .home section > p { color: var(--ink-soft); }
 .home section { display: flex; flex-direction: column; gap: 0.75rem; }
@@ -243,6 +250,69 @@ button.card { cursor: pointer; transition: transform 120ms ease-out; }
 .comparison strong { font-size: 1.125rem; }
 .comparison p { line-height: 1.3; }
 .small-print { font-size: 1rem; }
+
+/* Potje spelen */
+.button.is-large { min-height: 4.5rem; font-size: 1.375rem; }
+.choices { display: flex; gap: 0.75rem; }
+.choices .button { flex: 1; font-size: 1.5rem; }
+.hint { color: var(--ink-soft); }
+.text-link { align-self: flex-start; padding: 0.75rem 0; }
+.bar-button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--ink-soft);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--ink-on-table);
+  font-weight: 600;
+  cursor: pointer;
+}
+.game { gap: 0.75rem; --card-width: 3.2rem; }
+.game h1 { line-height: 1.25; }
+.opponents { display: flex; gap: 0.5rem; }
+.opponents li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.75rem;
+  background: var(--table-raised);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.opponents li.is-active { box-shadow: 0 0 0 2px var(--brass); }
+.opponents span { color: var(--ink-soft); }
+.opponents .move { min-height: 3.75em; color: var(--ink-on-table); }
+.piles { display: flex; align-items: center; gap: 0.75rem; font-size: 1rem; line-height: 1.3; }
+.pile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.pile:disabled { cursor: default; }
+.pile > span:last-child { color: var(--ink-soft); }
+.card.is-empty { border: 2px dashed var(--table-line); background: transparent; box-shadow: none; }
+.table-melds { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.meld { min-height: 3.25rem; padding: 0.25rem; border: 0; border-radius: 0.5rem; background: transparent; cursor: pointer; }
+.meld.is-target { box-shadow: 0 0 0 3px var(--brass); }
+.game .mini-cards { --card-width: 2.4rem; }
+.game .mini-cards .card-slot + .card-slot { margin-left: -1rem; }
+.actions.is-stacked { flex-direction: column; gap: 0.5rem; }
+.action-row { display: flex; gap: 0.5rem; }
+.action-row .button { min-width: 0; padding: 0.5rem; }
+.action-row .button.is-tip { flex: 0 0 4.25rem; }
+.status { min-height: 2.6em; line-height: 1.3; }
+.scores { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.scores th, .scores td { padding: 0.5rem 0.25rem; border-bottom: 1px solid var(--table-line); text-align: right; font-weight: 400; }
+.scores th:first-child { text-align: left; }
+.scores thead th, .scores tfoot td, .scores tfoot th { font-weight: 700; }
 
 /* Spelregels en controle */
 .rule { display: flex; flex-direction: column; gap: 0.625rem; padding-top: 1rem; border-top: 1px solid var(--table-line); }

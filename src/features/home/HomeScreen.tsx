@@ -45,6 +45,8 @@ export function HomeScreen() {
           <p>Beter leren jokeren, met jullie eigen tafelregels.</p>
         </header>
 
+        <a className="button is-large" href={PATHS.play}>Een potje spelen</a>
+
         <section>
           <h2>De regels oefenen</h2>
           <ExerciseList exercises={EXERCISES} />

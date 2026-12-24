@@ -143,6 +143,23 @@ export function leastLeftover(tally: Tally, by: "points" | "cards", limit = Infi
   return best;
 }
 
+// Hoeveel kaarten je nog mist voor de opdracht; bij spel 7 het aantal kaarten dat niet past.
+export function cardsMissing(tally: Tally, assignment: Assignment): number {
+  if (assignment.kind === "all") return leastLeftover(tally, "cards")?.cost ?? 0;
+  const { size, type } = assignment;
+  let most = 0;
+  if (type === "set") {
+    for (let rank = 0; rank < RANKS; rank += 1) most = Math.max(most, suitsAtRank(tally, rank));
+  } else {
+    for (let suit = 0; suit < SUIT_COUNT; suit += 1) {
+      for (let start = 0; start + size <= RANKS; start += 1) {
+        most = Math.max(most, presentInWindow(tally, suit, start, size));
+      }
+    }
+  }
+  return Math.max(0, size - most - tally[JOKER_SLOT]);
+}
+
 // Kun je met deze 14 kaarten uitkomen en er 1 overhouden om weg te gooien?
 export function canGoOut(tally: Tally, assignment: Assignment): boolean {
   if (assignment.kind === "all") return leastLeftover(tally, "cards", 2) !== null;

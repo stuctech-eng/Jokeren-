@@ -4,11 +4,20 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 ## Status
 
-- Versie: 0.5.0
-- Bezig: fase 4 (slimmer spelen), twee van de drie oefeningen klaar
-- Klaar: fase 1 (spelregels), fase 2 (spelmotor) en fase 3 (leren spelen)
+- Versie: 0.6.1
+- Bezig: fase 5 (potjes tegen de computer), eerste niveau speelbaar
+- Klaar: fase 1 (spelregels), fase 2 (spelmotor), fase 3 (leren spelen) en fase 4 (slimmer spelen)
 - React, Vite en TypeScript, als PWA; werkt ook offline
-- Nog geen Firebase: de score telt per oefening en wordt niet bewaard
+- Nog geen Firebase: de score van oefeningen telt per keer en wordt niet bewaard
+
+## Een potje spelen
+
+- Alle 7 spellen tegen 1 tot 3 computerspelers, met kopen, aanleggen, joker ruilen, punten, stuivers en de pot
+- Kies kaarten en tik op Neerleggen; de app verdeelt ze zelf over setjes en rijtjes
+- Aanleggen of joker ruilen: kies 1 kaart en tik op een combinatie op tafel
+- Tip geeft advies voor de zet die je nu kunt doen
+- Het potje wordt op het toestel bewaard (localStorage)
+- Computerspelers zien alleen hun eigen kaarten, de tafel en de open kaart
 
 ## Oefeningen
 

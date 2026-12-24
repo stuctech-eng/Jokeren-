@@ -46,7 +46,7 @@ function usefulness(tally: Tally, slot: number, assignment: Assignment): number 
 
 // Vaste speelwijze voor de beurten na de eerste keuze: gooi weg wat het minst helpt,
 // en bij gelijke waarde de duurste kaart.
-function chooseDiscardSlot(tally: Tally, assignment: Assignment): number {
+export function chooseDiscardSlot(tally: Tally, assignment: Assignment): number {
   const candidates =
     assignment.kind === "all" ? leastLeftover(tally, "cards")?.slots ?? [] : null;
   let worst = -1;

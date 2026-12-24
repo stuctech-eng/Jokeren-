@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { applyAction, buildMeld, createGame, createSeededRandom, handPenalty, startNextRound } from "../src/engine";
 import type { GameState } from "../src/engine";
-import { chooseAction } from "./support/bot";
+import { chooseAction } from "../src/modules/computer/computerPlayer";
 
 const GAMES = 60;
 const MAX_ACTIONS = 40000;
