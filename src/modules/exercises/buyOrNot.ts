@@ -12,7 +12,8 @@ export interface BuyOrNotQuestion {
   readonly solution: readonly MeldProposal[] | null;
 }
 
-function looksUseful(card: Card, wanted: NormalCard): boolean {
+// Lijkt op de kaart die je zoekt: zelfde waarde, of dichtbij in dezelfde soort.
+export function looksUseful(card: Card, wanted: NormalCard): boolean {
   if (!isNormal(card)) return false;
   if (card.rank === wanted.rank) return true;
   return card.suit === wanted.suit && Math.abs(card.rank - wanted.rank) <= 2;

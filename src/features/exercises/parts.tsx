@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import type { Card, MeldProposal } from "../../engine";
 import { sortHand } from "../../modules/sorting";
 import type { SortMode } from "../../modules/sorting";
-import { PlayingCard } from "../../ui/PlayingCard";
+import { TURNS_AHEAD } from "../../modules/advice/playOn";
+import { CardBack, PlayingCard } from "../../ui/PlayingCard";
 
 export function gradeOf(correct: boolean): Grade {
   return correct ? "right" : "wrong";
@@ -71,6 +72,37 @@ export function Hand({ cards, selected = [], onToggle }: HandProps) {
           />
         ))}
       </div>
+    </>
+  );
+}
+
+interface OutlookRow {
+  readonly label: string;
+  // Zonder kaart is het een onbekende kaart van de stapel.
+  readonly card?: Card;
+  readonly chance: number;
+  readonly points: number;
+}
+
+export function Outlooks({ rows }: { rows: readonly OutlookRow[] }) {
+  return (
+    <>
+      <p>Gemiddeld na {TURNS_AHEAD} beurten:</p>
+      <ul className="comparison">
+        {rows.map((row) => (
+          <li key={row.label}>
+            {row.card === undefined ? <CardBack /> : <PlayingCard card={row.card} />}
+            <div>
+              <strong>{row.label}</strong>
+              <p>Kans om uit te komen: {Math.round(row.chance * 100)}%</p>
+              <p>Punten in je hand: {Math.round(row.points)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="small-print">
+        Dit is een schatting. De app speelt je hand honderden keren verder en pakt steeds van de stapel. Je tegenstanders tellen niet mee.
+      </p>
     </>
   );
 }

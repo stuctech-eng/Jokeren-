@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { assignmentForRound, createDeck, createSeededRandom, findFullCover, findWayOut, handPenalty, shuffle } from "../src/engine";
 import type { Card } from "../src/engine";
+import { adviseBuy } from "../src/modules/advice/buyAdvice";
 import { adviseDiscard } from "../src/modules/advice/discardAdvice";
 import { canGoOut, leastLeftover, tallyOf, tallyPenalty } from "../src/modules/advice/tally";
-import { checkWhatToDiscard, createGoOut, createWhatToDiscard } from "../src/modules/exercises";
-import { cards } from "./support/cards";
+import { checkWhatToDiscard, checkWorthBuying, createGoOut, createWhatToDiscard, createWorthBuying } from "../src/modules/exercises";
+import { c, cards } from "./support/cards";
 
 // Trage maar eenvoudige controle: probeer elke groep kaarten die overblijft.
 function slowLeftover(hand: readonly Card[]): number {
@@ -91,5 +92,37 @@ describe("advies", () => {
         if (!option.keepsChance) expect(option.chance).toBeLessThan(question.advice.best.chance);
       }
     }
+  });
+});
+
+describe("kopen of van de stapel", () => {
+  const verdict = (round: number, hand: string, offered: string) =>
+    adviseBuy(cards(hand), c(offered), round, createSeededRandom(3)).verdict;
+
+  it("kopen hangt af van hoeveel je kans stijgt", () => {
+    expect(verdict(5, "h4 h5 h6 k2 s9 rB kH sV r3 s2 k9 rA s7", "h7")).toBe("buy");
+    expect(verdict(2, "h8 s8 k2 s9 rB kH sV r3 s2 k6 rA s7 h5", "r8")).toBe("either");
+  });
+  it("niet kopen als de kaart niet of nauwelijks helpt", () => {
+    expect(verdict(5, "h4 h5 h6 h7 s9 rB kH sV r3 s2 k9 rA s7", "k4")).toBe("stock");
+    expect(verdict(1, "h8 s8 r5 k5 h2 k2 sA h3 r4 k6 s7 r9 h10", "h8*")).toBe("stock");
+  });
+  it("kopen telt precies de open kaart als eerste kaart", () => {
+    const { buy } = adviseBuy(cards("h4 h5 h6 h7 s9 rB kH sV r3 s2 k9 rA s7"), c("h8"), 5, createSeededRandom(3));
+    expect(buy.chance).toBe(1);
+  });
+  it("maakt eerlijke vragen en keurt bij twijfel beide goed", { timeout: 60000 }, () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 60; seed += 1) {
+      const question = createWorthBuying(createSeededRandom(seed));
+      const { hand, offered, round, advice } = question;
+      seen.add(advice.verdict);
+      expect(hand).toHaveLength(13);
+      expect(hand.some((card) => card.id === offered.id)).toBe(false);
+      expect(findWayOut([...hand, offered], assignmentForRound(round))).toBeNull();
+      expect(checkWorthBuying(question, true).correct).toBe(advice.verdict !== "stock");
+      expect(checkWorthBuying(question, false).correct).toBe(advice.verdict !== "buy");
+    }
+    expect(seen.size).toBe(3);
   });
 });

@@ -4,8 +4,8 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 ## Status
 
-- Versie: 0.4.1
-- Bezig: fase 4 (slimmer spelen), eerste oefening klaar
+- Versie: 0.5.0
+- Bezig: fase 4 (slimmer spelen), twee van de drie oefeningen klaar
 - Klaar: fase 1 (spelregels), fase 2 (spelmotor) en fase 3 (leren spelen)
 - React, Vite en TypeScript, als PWA; werkt ook offline
 - Nog geen Firebase: de score telt per oefening en wordt niet bewaard
@@ -17,6 +17,7 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 - Kopen of niet?: kom je meteen uit met de open kaart
 - Punten tellen: wat schrijf je op als je verliest
 - Wat gooi je weg?: kies de kaart die je het beste kunt missen
+- Is hij een stuiver waard?: de open kaart kopen of van de stapel pakken
 
 ## Hoe het advies werkt
 
@@ -25,6 +26,7 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 - Kost je keuze kans, dan is hij niet goed (marge: 3 op de 100, minder bij kleine kansen)
 - Blijft je kans gelijk, dan wegen kans en punten samen: 1% kans telt als 1 punt. Tot 3 punten verschil is goed, daarboven kan het iets beter
 - Een kaart die net zo duur is als de beste keuze en je kans niet kost, is ook goed
+- Kopen is goed vanaf 15% meer kans om uit te komen, van de stapel pakken tot 5%; daartussen zijn beide goed
 - Het blijft een schatting: alleen pakken van de stapel, zonder tegenstanders of kaarten op tafel
 
 ## Op Vercel zetten

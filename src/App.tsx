@@ -4,6 +4,7 @@ import { CountPointsScreen } from "./features/exercises/CountPointsScreen";
 import { GoOutScreen } from "./features/exercises/GoOutScreen";
 import { MayLayScreen } from "./features/exercises/MayLayScreen";
 import { WhatToDiscardScreen } from "./features/exercises/WhatToDiscardScreen";
+import { WorthBuyingScreen } from "./features/exercises/WorthBuyingScreen";
 import { DebugScreen } from "./features/debug/DebugScreen";
 import { HomeScreen } from "./features/home/HomeScreen";
 import { RulesScreen } from "./features/rules/RulesScreen";
@@ -31,5 +32,7 @@ export function App() {
       return <BuyOrNotScreen />;
     case "whatToDiscard":
       return <WhatToDiscardScreen />;
+    case "worthBuying":
+      return <WorthBuyingScreen />;
   }
 }

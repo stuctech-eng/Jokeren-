@@ -129,6 +129,10 @@ button { font: inherit; touch-action: manipulation; }
   box-shadow: 0 1px 2px rgb(0 0 0 / 40%);
   color: var(--ink);
 }
+.card.is-back {
+  border: 3px solid var(--paper);
+  background: repeating-linear-gradient(45deg, #2c5f8a 0 4px, #3f77a6 4px 8px);
+}
 button.card { cursor: pointer; transition: transform 120ms ease-out; }
 .card.is-red { color: var(--red); }
 .card.is-joker { color: var(--joker); }

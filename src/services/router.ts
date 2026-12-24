@@ -8,7 +8,8 @@ export type Route =
   | { readonly screen: "goOut"; readonly round?: number }
   | { readonly screen: "countPoints" }
   | { readonly screen: "buyOrNot" }
-  | { readonly screen: "whatToDiscard" };
+  | { readonly screen: "whatToDiscard" }
+  | { readonly screen: "worthBuying" };
 
 const ROUND_COUNT = 7;
 
@@ -20,7 +21,8 @@ export const PATHS = {
   goOut: "#/uitkomen",
   countPoints: "#/punten",
   buyOrNot: "#/kopen",
-  whatToDiscard: "#/weggooien"
+  whatToDiscard: "#/weggooien",
+  worthBuying: "#/stuiver"
 } as const;
 
 export function parseRoute(hash: string): Route {
@@ -43,6 +45,8 @@ export function parseRoute(hash: string): Route {
       return { screen: "buyOrNot" };
     case "weggooien":
       return { screen: "whatToDiscard" };
+    case "stuiver":
+      return { screen: "worthBuying" };
     default:
       return { screen: "home" };
   }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (24-12-2026)
+
+- Nieuwe oefening: Is hij een stuiver waard?, kopen of van de stapel pakken met berekend advies
+- 117 tests
+
 ## 0.4.1 (24-12-2026)
 
 - Eerlijker oordeel bij Wat gooi je weg?: nieuw is Kan iets beter, voor een keuze die je kans niet kost maar wel punten

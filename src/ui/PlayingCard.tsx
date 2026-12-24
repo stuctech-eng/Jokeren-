@@ -59,3 +59,11 @@ export function PlayingCard({ card, selected, note, onSelect }: PlayingCardProps
     </span>
   );
 }
+
+export function CardBack() {
+  return (
+    <span className="card-slot">
+      <span className="card is-back" role="img" aria-label="kaart van de stapel" />
+    </span>
+  );
+}
