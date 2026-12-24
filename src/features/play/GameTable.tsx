@@ -55,6 +55,8 @@ export function GameTable({ state, moves, act }: GameTableProps) {
     if (problem === null) clear();
     else setMessage(problem);
   };
+  // De gekozen kaarten blijven gekozen, zodat je na het pakken meteen verder kunt.
+  const draw = (type: "drawStock" | "buyDiscard") => setMessage(act({ type }));
   const toggle = (card: Card) => {
     if (pending?.card.id === card.id) return;
     setChoices([]);
@@ -88,11 +90,19 @@ export function GameTable({ state, moves, act }: GameTableProps) {
     const options = optionsFor(meldId);
     if (options.length === 1) options[0].run();
     else if (options.length > 1) setChoices(options);
+    else if (canDraw) setMessage("Pak eerst een kaart van de stapel of koop. Daarna kun je aanleggen.");
+    else if (!myTurn) setMessage("Wacht tot je aan de beurt bent.");
     else if (single === null && pending === null) setMessage("Kies eerst 1 kaart uit je hand om aan te leggen.");
     else if (!me.isOut) setMessage("Aanleggen mag pas als je zelf bent uitgekomen.");
     else setMessage("Daar past deze kaart niet.");
   };
 
+  const layOffSingle = () => {
+    const targets = state.table.filter((entry) => optionsFor(entry.id).length > 0);
+    if (targets.length === 0) setMessage("Deze kaart past nergens op tafel.");
+    else if (targets.length === 1) tapMeld(targets[0].id);
+    else setMessage("Hij past op meer plekken. Tik op de combinatie waar hij bij moet.");
+  };
   const lay = () => {
     if (pending !== null) {
       const action = jokerMeldAction(state, pending.card, pending.meldId, pending.joker, selected);
@@ -144,11 +154,11 @@ export function GameTable({ state, moves, act }: GameTableProps) {
             </ul>
 
             <div className="piles">
-              <button type="button" className="pile" disabled={!canDraw} onClick={() => perform({ type: "drawStock" })}>
+              <button type="button" className="pile" disabled={!canDraw} onClick={() => draw("drawStock")}>
                 <CardBack />
                 <span>Stapel, gratis</span>
               </button>
-              <button type="button" className="pile" disabled={!canDraw || top === undefined} onClick={() => perform({ type: "buyDiscard" })}>
+              <button type="button" className="pile" disabled={!canDraw || top === undefined} onClick={() => draw("buyDiscard")}>
                 {top === undefined ? <span className="card is-empty" /> : <PlayingCard card={top} />}
                 <span>Kopen, stuiver</span>
               </button>
@@ -190,13 +200,15 @@ export function GameTable({ state, moves, act }: GameTableProps) {
           ))}
           {canDraw ? (
             <>
-              <button type="button" className="button" onClick={() => perform({ type: "drawStock" })}>Van de stapel</button>
-              <button type="button" className="button is-quiet" disabled={top === undefined} onClick={() => perform({ type: "buyDiscard" })}>Kopen</button>
+              <button type="button" className="button" onClick={() => draw("drawStock")}>Van de stapel</button>
+              <button type="button" className="button is-quiet" disabled={top === undefined} onClick={() => draw("buyDiscard")}>Kopen</button>
             </>
           ) : null}
           {canPlay && choices.length === 0 ? (
             <>
-              <button type="button" className="button" disabled={selected.length < (pending === null ? 3 : 2)} onClick={lay}>Neerleggen</button>
+              {pending === null && me.isOut && single !== null
+                ? <button type="button" className="button" onClick={layOffSingle}>Aanleggen</button>
+                : <button type="button" className="button" disabled={selected.length < (pending === null ? 3 : 2)} onClick={lay}>Neerleggen</button>}
               {pending === null ? (
                 <button type="button" className="button" disabled={single === null} onClick={() => single && perform({ type: "discard", cardId: single.id })}>Weggooien</button>
               ) : null}

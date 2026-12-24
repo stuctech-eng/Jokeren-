@@ -46,7 +46,7 @@ export function RulesScreen() {
         <ol className="steps">
           {ASSIGNMENTS.map((assignment, i) => <li key={i}>{describeAssignment(assignment)}</li>)}
         </ol>
-        <p>Ben je uitgekomen, dan mag je ook andere setjes en rijtjes neerleggen en overal aanleggen.</p>
+        <p>Ben je uitgekomen, dan mag je ook andere setjes en rijtjes neerleggen. Aanleggen mag dan bij je eigen kaarten en bij die van anderen.</p>
         <p>In spel 7 leg je 13 kaarten tegelijk neer en gooi je de laatste weg.</p>
       </section>
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2 (24-12-2026)
+
+- Nieuwe knop Aanleggen als je bent uitgekomen en 1 kaart hebt gekozen
+- Een gekozen kaart blijft gekozen nadat je een kaart hebt gepakt
+- Oorzaak van de klacht: voor het pakken zei de app Daar past deze kaart niet, terwijl je alleen eerst een kaart moest pakken. Dat staat er nu ook
+- Spelregels: aanleggen mag ook bij de kaarten van anderen
+
 ## 0.6.1 (24-12-2026)
 
 - Schermen beginnen lager en de bovenbalk blijft staan. Oorzaak: de iPhone maakt de bovenrand wazig tot onder de statusbalk, en de app hield alleen rekening met de statusbalk zelf
