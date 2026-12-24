@@ -4,7 +4,7 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 ## Status
 
-- Versie: 0.3.0
+- Versie: 0.3.1
 - Klaar: fase 1 (spelregels), fase 2 (spelmotor) en fase 3 (leren spelen)
 - React, Vite en TypeScript, als PWA; werkt ook offline
 - Nog geen Firebase: de score telt per oefening en wordt niet bewaard

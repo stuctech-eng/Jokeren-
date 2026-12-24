@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (24-12-2026)
+
+- Eigen app-icoon met de joker, ook in een versie voor ronde iconen
+
 ## 0.3.0 (24-12-2026)
 
 - Startscherm met vier oefeningen en de 7 spellen
