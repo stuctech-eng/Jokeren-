@@ -233,6 +233,12 @@ button.card { cursor: pointer; transition: transform 120ms ease-out; }
 .notice.is-wrong { background: var(--wrong); color: var(--wrong-ink); }
 .solution { display: flex; flex-direction: column; gap: 0.625rem; }
 
+.comparison { display: flex; flex-direction: column; gap: 0.75rem; --card-width: 3rem; }
+.comparison li { display: flex; gap: 0.75rem; }
+.comparison strong { font-size: 1.125rem; }
+.comparison p { line-height: 1.3; }
+.small-print { font-size: 1rem; }
+
 /* Spelregels en controle */
 .rule { display: flex; flex-direction: column; gap: 0.625rem; padding-top: 1rem; border-top: 1px solid var(--table-line); }
 .steps { list-style: decimal; padding-left: 1.75rem; }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (24-12-2026)
+
+- Nieuwe oefening: Wat gooi je weg?, met berekend advies
+- Startscherm verdeeld in De regels oefenen en Slimmer spelen
+- Kansloze handen worden niet als vraag gebruikt
+- 112 tests
+
 ## 0.3.1 (24-12-2026)
 
 - Eigen app-icoon met de joker, ook in een versie voor ronde iconen

@@ -4,6 +4,7 @@ Volgorde: Engine, Module, Service, Feature, UI.
 
 - src/engine: spelregels
 - src/modules: vragen maken en nakijken, teksten bij kaarten, sorteren
+- src/modules/advice: rekenkern voor strategie-advies. tally.ts is een snelle telversie van de regels en wordt in de tests vergeleken met de engine
 - src/services: meldingen (diagnostics), offline gebruik, navigatie
 - src/features: schermen
 - src/ui: bouwstenen zoals een speelkaart

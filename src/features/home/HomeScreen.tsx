@@ -3,12 +3,37 @@ import { ASSIGNMENT_EXAMPLES, exampleCards } from "../../modules/examples";
 import { PATHS } from "../../services/router";
 import { PlayingCard } from "../../ui/PlayingCard";
 
-const EXERCISES = [
+interface ExerciseLink {
+  readonly href: string;
+  readonly title: string;
+  readonly text: string;
+}
+
+const EXERCISES: readonly ExerciseLink[] = [
   { href: PATHS.mayLay, title: "Mag dit?", text: "Mag je deze kaarten neerleggen?" },
   { href: PATHS.goOut, title: "Kun je uitkomen?", text: "Zoek de goede kaarten in je hand." },
   { href: PATHS.buyOrNot, title: "Kopen of niet?", text: "Kom je uit als je deze kaart koopt?" },
   { href: PATHS.countPoints, title: "Punten tellen", text: "Wat schrijf je op als je verliest?" }
 ];
+
+const STRATEGY: readonly ExerciseLink[] = [
+  { href: PATHS.whatToDiscard, title: "Wat gooi je weg?", text: "Kies de kaart die je het beste kunt missen." }
+];
+
+function ExerciseList({ exercises }: { exercises: readonly ExerciseLink[] }) {
+  return (
+    <ul className="exercise-list">
+      {exercises.map((exercise) => (
+        <li key={exercise.href}>
+          <a href={exercise.href}>
+            <strong>{exercise.title}</strong>
+            <span>{exercise.text}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function HomeScreen() {
   return (
@@ -20,17 +45,13 @@ export function HomeScreen() {
         </header>
 
         <section>
-          <h2>Oefenen</h2>
-          <ul className="exercise-list">
-            {EXERCISES.map((exercise) => (
-              <li key={exercise.href}>
-                <a href={exercise.href}>
-                  <strong>{exercise.title}</strong>
-                  <span>{exercise.text}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <h2>De regels oefenen</h2>
+          <ExerciseList exercises={EXERCISES} />
+        </section>
+
+        <section>
+          <h2>Slimmer spelen</h2>
+          <ExerciseList exercises={STRATEGY} />
         </section>
 
         <section>
