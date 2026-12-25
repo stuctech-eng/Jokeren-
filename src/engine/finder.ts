@@ -1,4 +1,4 @@
-import { HIGHEST_RANK, LOWEST_RANK, isJoker, isNormal } from "./cards";
+import { HIGHEST_RANK, LOWEST_RANK, handPenalty, isJoker, isNormal } from "./cards";
 import type { Card, NormalCard } from "./cards";
 import type { Assignment } from "./assignments";
 import { MAX_SET_SIZE, MIN_MELD_SIZE } from "./melds";
@@ -85,11 +85,17 @@ export function findWayOut(hand: readonly Card[], assignment: Assignment): MeldP
   const options = findMelds(hand).filter(
     (meld) =>
       meld.type === assignment.type &&
-      meld.cards.length >= assignment.size &&
+      meld.cards.length === assignment.size &&
       meld.cards.length < hand.length
   );
   if (options.length === 0) return null;
   const jokerCount = (meld: MeldProposal): number => meld.cards.filter(isJoker).length;
-  options.sort((a, b) => jokerCount(a) - jokerCount(b) || b.cards.length - a.cards.length);
+  options.sort((a, b) => jokerCount(a) - jokerCount(b) || handPenalty(b.cards) - handPenalty(a.cards));
   return [options[0]];
+}
+
+// Kun je uitkomen voordat je weet wat je van de stapel pakt? Die kaart gooi je dan weg.
+export function findSureWayOut(hand: readonly Card[], assignment: Assignment): MeldProposal[] | null {
+  if (assignment.kind === "all") return hand.length === 0 ? null : findFullCover(hand);
+  return findWayOut(hand, assignment);
 }

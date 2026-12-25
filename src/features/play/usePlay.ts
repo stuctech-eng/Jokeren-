@@ -43,12 +43,10 @@ export function isComputerTurn(state: GameState): boolean {
   return (state.phase === "draw" || state.phase === "play") && state.currentPlayer !== HUMAN;
 }
 
-// Een vastgelopen spel heeft geen winnaar en telt niet mee voor je niveau.
 function changeAfter(state: GameState, progress: Progress): LevelChange | null {
   if (state.phase !== "roundEnd" && state.phase !== "gameEnd") return null;
-  const winner = state.players.findIndex((player) => player.hand.length === 0);
-  if (winner === -1) return null;
-  return { before: progress, after: afterRound(progress, winner === HUMAN, state.players.length - 1) };
+  const won = state.players[HUMAN].hand.length === 0;
+  return { before: progress, after: afterRound(progress, won, state.players.length - 1) };
 }
 
 export function usePlay(): Play {

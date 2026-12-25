@@ -2,7 +2,7 @@ import { assignmentForRound, describeAssignment } from "../../engine";
 import { checkWorthBuying, createWorthBuying } from "../../modules/exercises";
 import type { WorthBuyingQuestion, WorthBuyingResult } from "../../modules/exercises";
 import { cardName } from "../../modules/labels";
-import { CardBack, PlayingCard } from "../../ui/PlayingCard";
+import { PlayingCard } from "../../ui/PlayingCard";
 import { Screen } from "../../ui/Screen";
 import { Feedback, Hand, NextButton, Outlooks, Score, gradeOf } from "./parts";
 import { useExercise } from "./useExercise";
@@ -21,7 +21,7 @@ export function WorthBuyingScreen() {
       footer={answer === null ? (
         <>
           <button type="button" className="button" onClick={() => choose(true)}>Kopen</button>
-          <button type="button" className="button" onClick={() => choose(false)}>Van de stapel</button>
+          <button type="button" className="button" onClick={() => choose(false)}>Niet kopen</button>
         </>
       ) : <NextButton onNext={exercise.next} />}
     >
@@ -30,8 +30,7 @@ export function WorthBuyingScreen() {
       </p>
       <div className="offer">
         <PlayingCard card={question.offered} />
-        <CardBack />
-        <p>Koop je de open kaart, of pak je gratis van de stapel?</p>
+        <p>Koop je deze kaart erbij voor een stuiver? Van de stapel pakken moet je daarna altijd.</p>
       </div>
       <h2>Jouw hand</h2>
       <Hand cards={question.hand} />
@@ -41,7 +40,7 @@ export function WorthBuyingScreen() {
           <Outlooks
             rows={[
               { label: "Kopen: " + cardName(question.offered), card: question.offered, ...question.advice.buy },
-              { label: "Van de stapel", ...question.advice.stock }
+              { label: "Niet kopen", ...question.advice.stock }
             ]}
           />
         </Feedback>

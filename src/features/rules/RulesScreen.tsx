@@ -34,7 +34,8 @@ export function RulesScreen() {
       <section className="rule">
         <h2>Je beurt</h2>
         <ol className="steps">
-          <li>Pak 1 kaart van de stapel, of koop de bovenste weggegooide kaart voor een stuiver.</li>
+          <li>Kopen mag: de bovenste weggegooide kaart voor een stuiver, als extra kaart.</li>
+          <li>Eten moet: pak altijd 1 kaart van de stapel, ook als je hebt gekocht.</li>
           <li>Leg neer als je kunt.</li>
           <li>Gooi altijd 1 kaart weg, ook als je daarmee uit bent.</li>
         </ol>
@@ -46,8 +47,21 @@ export function RulesScreen() {
         <ol className="steps">
           {ASSIGNMENTS.map((assignment, i) => <li key={i}>{describeAssignment(assignment)}</li>)}
         </ol>
-        <p>Ben je uitgekomen, dan mag je ook andere setjes en rijtjes neerleggen. Aanleggen mag dan bij je eigen kaarten en bij die van anderen.</p>
-        <p>In spel 7 leg je 13 kaarten tegelijk neer en gooi je de laatste weg.</p>
+        <p>De eerste keer leg je precies neer wat het spel vraagt, niet meer. Heb je in spel 1 vier achten, dan leg je er 3 neer. De vierde mag je volgende beurt.</p>
+        <p>In spel 7 leg je alles tegelijk neer en gooi je de laatste kaart weg.</p>
+      </section>
+
+      <section className="rule">
+        <h2>Vanaf je volgende beurt</h2>
+        <p>Nu mag je ook andere setjes en rijtjes neerleggen, aanleggen, schuiven en de joker ruilen.</p>
+        <p>Aanleggen mag bij je eigen kaarten en bij die van anderen.</p>
+      </section>
+
+      <section className="rule">
+        <h2>Schuiven</h2>
+        <p>Je pakt kaarten van tafel en maakt daar met minstens 1 eigen kaart een nieuw setje of rijtje van. Alles gaat meteen op tafel, en wat blijft liggen moet kloppen.</p>
+        <Example cards={[["schoppen", 7], ["schoppen", 8], ["schoppen", 9], ["schoppen", 10]]} allowed text="Je pakt schoppen 10 en legt hem neer met jouw harten 10 en ruiten 10. Schoppen 7, 8 en 9 blijven liggen." />
+        <Example cards={[["harten", 5], ["schoppen", 5], ["ruiten", 5]]} allowed={false} text="Hier kun je niets uit pakken, want dan blijven er 2 kaarten over." />
       </section>
 
       <section className="rule">

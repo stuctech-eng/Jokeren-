@@ -29,7 +29,7 @@ export function BuyOrNotScreen() {
       </p>
       <div className="offer">
         <PlayingCard card={question.offered} />
-        <p>Deze kaart ligt open en kost een stuiver. Kom je er meteen mee uit?</p>
+        <p>Deze kaart ligt open en kost een stuiver. Kun je uitkomen als je hem koopt? Daarna pak je ook nog van de stapel.</p>
       </div>
       <h2>Jouw hand</h2>
       <Hand cards={question.hand} />
@@ -37,7 +37,7 @@ export function BuyOrNotScreen() {
         <Feedback grade={gradeOf(answer === helps)}>
           <p>{helps ? "Met " + name + " kom je meteen uit." : "Met " + name + " kom je nog niet uit."}</p>
           {question.solution === null
-            ? <p>Kopen mag wel, maar dan betaal je voor een kaart die je misschien later nodig hebt.</p>
+            ? <p>Kopen mag wel, maar dan heb je ook 1 kaart meer in je hand.</p>
             : <Solution melds={question.solution} />}
         </Feedback>
       )}

@@ -1,7 +1,7 @@
 import { assignmentForRound } from "../../engine";
 import type { Card, Random } from "../../engine";
 import { dealFutures, playOn, samplesFor } from "./playOn";
-import { slotOf, tallyOf } from "./tally";
+import { tallyOf } from "./tally";
 
 // Een stuiver verdien je in geld pas terug als je winstkans flink stijgt: met 3 spelers scheelt
 // winnen of verliezen 30 cent, dus ongeveer 17 procent. Daartussen is het een kwestie van smaak.
@@ -22,7 +22,8 @@ export interface BuyAdvice {
   readonly verdict: BuyVerdict;
 }
 
-// Beide keuzes krijgen daarna dezelfde kaarten, zodat alleen deze beurt het verschil maakt.
+// Na het kopen pak je ook nog van de stapel. Beide keuzes krijgen dezelfde kaarten van de stapel,
+// zodat alleen de gekochte kaart het verschil maakt.
 export function adviseBuy(
   hand: readonly Card[],
   offered: Card,
@@ -31,20 +32,20 @@ export function adviseBuy(
   samples = samplesFor(round)
 ): BuyAdvice {
   const assignment = assignmentForRound(round);
-  const kept = tallyOf(hand);
   const futures = dealFutures([...hand, offered], samples, random);
-  const outlook = (draws: (future: readonly number[]) => readonly number[]): Outlook => {
+  const outlook = (cards: readonly Card[]): Outlook => {
+    const kept = tallyOf(cards);
     let outs = 0;
     let points = 0;
     for (const future of futures) {
-      const result = playOn(kept, draws(future), assignment);
+      const result = playOn(kept, future, assignment);
       if (result.out) outs += 1;
       points += result.points;
     }
     return { chance: outs / samples, points: points / samples };
   };
-  const buy = outlook((future) => [slotOf(offered), ...future.slice(1)]);
-  const stock = outlook((future) => future);
+  const buy = outlook([...hand, offered]);
+  const stock = outlook(hand);
   const gain = buy.chance - stock.chance;
   let verdict: BuyVerdict = "either";
   if (gain >= WORTH_BUYING) verdict = "buy";

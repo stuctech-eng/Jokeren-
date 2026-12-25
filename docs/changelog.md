@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0 (25-12-2026)
+
+Beurt volgens de eigen tafelregels:
+
+- Kopen is een extra kaart; daarna pak je altijd nog van de stapel
+- Bij het uitkomen leg je precies neer wat het spel vraagt; de rest mag vanaf je volgende beurt
+- Nieuw: schuiven met kaarten van tafel, ook door de computerspelers en in de tips
+- Een vastgelopen spel bestaat niet meer: door kopen kun je altijd weer genoeg kaarten krijgen, dus die regel is vervallen
+- Niveaus opnieuw gemeten tegen niveau 5 (1 tegen 1, 3150 spellen): 15, 25, 35, 41 en 50 procent. Je houdt je niveau
+- De tip over de joker is opnieuw gemeten en klopt nog: meteen uitkomen won in alle 12 metingen vaker dan wachten
+- Koopadvies en oefeningen rekenen met de extra kaart
+- Een bewaard potje gaat verder met de nieuwe regels
+- Een net gepakte kaart heeft een klein gouden stipje in plaats van een geel vlak; het verdwijnt zodra je de kaart kiest
+- 152 tests
+
 ## 0.7.0 (24-12-2026)
 
 - 5 niveaus die zich na elk spel aanpassen, met score, balk en level up

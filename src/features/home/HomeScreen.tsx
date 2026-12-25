@@ -18,7 +18,7 @@ const EXERCISES: readonly ExerciseLink[] = [
 
 const STRATEGY: readonly ExerciseLink[] = [
   { href: PATHS.whatToDiscard, title: "Wat gooi je weg?", text: "Kies de kaart die je het beste kunt missen." },
-  { href: PATHS.worthBuying, title: "Is hij een stuiver waard?", text: "De open kaart kopen of van de stapel pakken?" }
+  { href: PATHS.worthBuying, title: "Is hij een stuiver waard?", text: "De open kaart erbij kopen of laten liggen?" }
 ];
 
 function ExerciseList({ exercises }: { exercises: readonly ExerciseLink[] }) {

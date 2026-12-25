@@ -160,7 +160,7 @@ export function cardsMissing(tally: Tally, assignment: Assignment): number {
   return Math.max(0, size - most - tally[JOKER_SLOT]);
 }
 
-// Kun je met deze 14 kaarten uitkomen en er 1 overhouden om weg te gooien?
+// Kun je met deze kaarten uitkomen en er 1 overhouden om weg te gooien?
 export function canGoOut(tally: Tally, assignment: Assignment): boolean {
   if (assignment.kind === "all") return leastLeftover(tally, "cards", 2) !== null;
   const jokers = tally[JOKER_SLOT];

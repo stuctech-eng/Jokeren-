@@ -6,6 +6,7 @@ Volgorde: Engine, Module, Service, Feature, UI.
 - src/modules: vragen maken en nakijken, teksten bij kaarten, sorteren
 - src/modules/advice: rekenkern voor strategie-advies. tally.ts is een snelle telversie van de regels en wordt in de tests vergeleken met de engine
 - src/modules/computer: computerspeler, ook gebruikt in de simulatietest
+- src/modules/computer/freeMoves.ts: zoekt zetten na het uitkomen, ook schuiven
 - src/modules/computer/levels.ts: instellingen en gemeten sterkte per niveau. Wijzig je een niveau, meet dan de winst opnieuw en pas strength aan
 - src/modules/progress: niveau en score van de speler (Elo, met het aantal tegenstanders)
 - src/modules/table: gekozen kaarten omzetten in zetten, tips en teksten tijdens een potje
@@ -33,5 +34,6 @@ De engine staat in src/engine, heeft geen afhankelijkheden en weet niets van sch
 - De spelstand wordt nooit aangepast, er komt steeds een nieuwe stand.
 - Toeval komt altijd van buiten (Random), zodat een oefening exact te herhalen is.
 - Joker ruilen en opnieuw gebruiken is een zet, zodat een geruilde joker nooit in de hand blijft.
-- isStuck herkent een spel dat niet meer kan eindigen.
+- Uitkomen en daarna verder neerleggen zijn gescheiden: cameOut in GameState is waar in de beurt dat iemand uitkomt.
+- Schuiven is 1 zet (shift), zodat een kaart van tafel nooit in een hand blijft.
 - GameState bevat alle handen. Een UI mag de handen van tegenstanders niet tonen.

@@ -19,7 +19,8 @@ function state(hand: string, change: Partial<GameState> = {}, isOut = false): Ga
       { name: "Dick", hand: cards(hand), isOut, roundScores: [], money: 0 },
       { name: "Test", hand: cards("J2 sA"), isOut: false, roundScores: [], money: 0 }
     ],
-    stock: cards("k2 k3"), discardPile: cards("r2 r3"), table: [], nextMeldNumber: 10, pot: 0, ...change
+    stock: cards("k2 k3"), discardPile: cards("r2 r3"), table: [], nextMeldNumber: 10,
+    hasBought: false, cameOut: false, pot: 0, ...change
   };
 }
 const act = (s: GameState, action: Action) => applyAction(s, action, random);
@@ -45,6 +46,17 @@ describe("beurt", () => {
     expect(drawn.players[0].hand).toHaveLength(3);
     expect(act(drawn, { type: "buyDiscard" }).ok).toBe(false);
   });
+  it("kopen is een extra kaart: daarna moet je nog van de stapel pakken", () => {
+    const bought = must(act(state("h2 h3", { phase: "draw" }), { type: "buyDiscard" }));
+    expect(bought.phase).toBe("draw");
+    expect(act(bought, { type: "discard", cardId: ids("h2")[0] }).ok).toBe(false);
+    expect(act(bought, { type: "buyDiscard" }).ok).toBe(false);
+    const eaten = must(act(bought, { type: "drawStock" }));
+    expect(eaten.players[0].hand).toHaveLength(4);
+    expect(eaten.phase).toBe("play");
+    const done = must(act(eaten, { type: "discard", cardId: ids("h2")[0] }));
+    expect(done.hasBought).toBe(false);
+  });
   it("kopen kost een stuiver en die gaat in de pot", () => {
     const next = must(act(state("h2 h3", { phase: "draw" }), { type: "buyDiscard" }));
     expect(next.players[0].hand.map((card) => card.id)).toContain(ids("r3")[0]);
@@ -58,6 +70,11 @@ describe("beurt", () => {
     expect(next.players[0].hand).toHaveLength(2);
     expect(next.discardPile.map((card) => card.id)).toEqual(ids("r3"));
   });
+  it("speelt door als er nergens meer een kaart te pakken is", () => {
+    const next = must(act(state("h2 h3", { phase: "draw", stock: [], discardPile: cards("r3") }), { type: "drawStock" }));
+    expect(next.phase).toBe("play");
+    expect(next.players[0].hand).toHaveLength(2);
+  });
   it("na weggooien is de volgende speler", () => {
     const next = must(act(state("h2 h3"), { type: "discard", cardId: ids("h2")[0] }));
     expect(next.currentPlayer).toBe(1);
@@ -67,9 +84,9 @@ describe("beurt", () => {
 
 describe("uitkomen per spel", () => {
   it.each([
-    [1, "set", "h8 s8 r8", true], [1, "run", "h5 h6 h7", false],
+    [1, "set", "h8 s8 r8", true], [1, "set", "h8 s8 r8 k8", false], [1, "run", "h5 h6 h7", false],
     [2, "set", "h8 s8 r8", false], [2, "set", "h8 s8 r8 k8", true],
-    [3, "run", "h5 h6 h7", true], [3, "set", "h8 s8 r8", false],
+    [3, "run", "h5 h6 h7", true], [3, "run", "h5 h6 h7 h8", false], [3, "set", "h8 s8 r8", false],
     [4, "run", "h5 h6 h7", false], [4, "run", "h5 h6 h7 h8", true],
     [5, "run", "h5 h6 h7 h8", false], [5, "run", "h5 h6 h7 h8 h9", true],
     [6, "run", "h5 h6 h7 h8 h9", false], [6, "run", "h5 h6 h7 h8 h9 h10", true]
@@ -85,6 +102,25 @@ describe("uitkomen per spel", () => {
     expect(end.phase).toBe("gameEnd");
     expect(end.players.map(totalScore)).toEqual([0, 35]);
     expect(winners(end)).toEqual([0]);
+  });
+  it("bij het uitkomen alleen het gevraagde setje, de rest de volgende beurt", () => {
+    const table = [onTable("run", "s5 s6 s7", "a")];
+    const s = state("h8 s8 r8 k3 k4 k5 k8 s4 s8* h2", { table });
+    const both: Action = { type: "layMelds", melds: [
+      { type: "set", cardIds: ids("h8 s8 r8") }, { type: "run", cardIds: ids("k3 k4 k5") }] };
+    expect(act(s, both).ok).toBe(false);
+    const out = must(act(s, lay("set", "h8 s8 r8")));
+    const moves: Action[] = [
+      lay("run", "k3 k4 k5"),
+      { type: "layOff", cardId: ids("k8")[0], meldId: "meld-10" },
+      { type: "layOff", cardId: ids("s4")[0], meldId: "a" }
+    ];
+    for (const move of moves) expect(act(out, move)).toMatchObject({ ok: false, reason: expect.stringContaining("volgende beurt") });
+    let next = must(act(out, { type: "discard", cardId: ids("h2")[0] }));
+    next = must(act(must(act(next, { type: "drawStock" })), { type: "discard", cardId: ids("sA")[0] }));
+    next = must(act(next, { type: "drawStock" }));
+    for (const move of moves) next = must(act(next, move));
+    expect(next.table).toHaveLength(3);
   });
   it("na het uitkomen mag elk ander setje of rijtje", () => {
     expect(act(state("h5 h6 h7 s2", { round: 2 }, true), lay("run", "h5 h6 h7")).ok).toBe(true);
@@ -121,6 +157,43 @@ describe("aanleggen en joker ruilen", () => {
   });
 });
 
+describe("schuiven", () => {
+  const run = onTable("run", "s7 s8 s9 s10", "a");
+  const shift = (type: "set" | "run", codes: string): Action => ({ type: "shift", meld: { type, cardIds: ids(codes) } });
+  const free = (hand: string, table: TableMeld[]) => state(hand, { table }, true);
+
+  it("pakt schoppen 10 van het rijtje voor 3 tienen", () => {
+    const next = must(act(free("h10 r10 k2", [run]), shift("set", "h10 r10 s10")));
+    expect(next.table.map((entry) => entry.meld.cards.map((card) => card.id))).toEqual([ids("s7 s8 s9"), ids("h10 r10 s10")]);
+    expect(next.players[0].hand.map((card) => card.id)).toEqual(ids("k2"));
+  });
+  it("wat blijft liggen moet kloppen", () => {
+    expect(act(free("h8 r8 k2", [run]), shift("set", "h8 r8 s8")).ok).toBe(false);
+    expect(act(free("h9 r9 k2", [onTable("set", "s9 k9 r9*", "b")]), shift("set", "h9 r9 s9")).ok).toBe(false);
+  });
+  it("splitst een lang rijtje in twee geldige delen", () => {
+    const long = onTable("run", "s4 s5 s6 s7 s8 s9 s10", "a");
+    const next = must(act(free("h7 r7 k2", [long]), shift("set", "h7 r7 s7")));
+    expect(next.table.map((entry) => entry.meld.cards.length)).toEqual([3, 3, 3]);
+    expect(new Set(next.table.map((entry) => entry.id)).size).toBe(3);
+  });
+  it("combineert kaarten uit verschillende combinaties met 1 eigen kaart", () => {
+    const table = [onTable("set", "h8 s8 r8 k8", "a"), onTable("set", "h9 s9 r9 k9", "b")];
+    expect(act(free("h7 k2", table), shift("run", "h7 h8 h9")).ok).toBe(true);
+  });
+  it("altijd een eigen kaart, nooit een joker van tafel, en 1 kaart over", () => {
+    expect(act(free("h2 k2", [onTable("set", "h8 s8 r8 k8", "a"), onTable("set", "h9 s9 r9 k9", "b"), onTable("set", "h10 s10 r10 k10", "c")]),
+      shift("run", "h8 h9 h10")).ok).toBe(false);
+    const withJoker = onTable("set", "h8 s8 r8 J1", "a");
+    expect(act(free("hB sB k2", [withJoker]), shift("set", "hB sB J1"))).toMatchObject({ ok: false, reason: expect.stringContaining("ruilen") });
+    expect(act(free("h10 r10", [run]), shift("set", "h10 r10 s10")).ok).toBe(false);
+  });
+  it("pas vanaf de beurt nadat je bent uitgekomen", () => {
+    expect(act(state("h10 r10 k2", { table: [run] }), shift("set", "h10 r10 s10")).ok).toBe(false);
+    expect(act(state("h10 r10 k2", { table: [run], cameOut: true }, true), shift("set", "h10 r10 s10")).ok).toBe(false);
+  });
+});
+
 describe("einde", () => {
   it("laatste kaart weggooien geeft strafpunten en een nieuw spel", () => {
     const end = must(act(state("k2", {}, true), { type: "discard", cardId: ids("k2")[0] }));
@@ -132,20 +205,6 @@ describe("einde", () => {
     expect(next.currentPlayer).toBe(1);
     expect(next.players[1].roundScores).toEqual([35]);
     expect(next.players.every((player) => !player.isOut && player.hand.length === 13)).toBe(true);
-  });
-  it("een vastgelopen spel stopt en iedereen telt zijn kaarten", () => {
-    const full = [onTable("set", "h9 s9 r9 k9", "a")];
-    const open = [onTable("set", "h9 s9 r9", "a")];
-    const make = (table: TableMeld[]): GameState => {
-      const s = state("k2 h7", { table }, true);
-      return { ...s, players: s.players.map((player) => ({ ...player, isOut: true })) };
-    };
-    const action: Action = { type: "discard", cardId: ids("k2")[0] };
-    const stopped = must(act(make(full), action));
-    expect(stopped.phase).toBe("roundEnd");
-    expect(stopped.players.map((player) => player.roundScores)).toEqual([[7], [35]]);
-    expect(stopped.players.every((player) => player.money === 0)).toBe(true);
-    expect(must(act(make(open), action)).phase).toBe("draw");
   });
   it("de winnaar krijgt van elke verliezer een dubbeltje, de pot blijft staan", () => {
     const s = state("k2", { pot: 15 }, true);

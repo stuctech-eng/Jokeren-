@@ -50,7 +50,7 @@ it("speelt volledige potjes zonder fouten", { timeout: 600000 }, () => {
     }
     expect(state.players.every((player) => player.roundScores.length === 7)).toBe(true);
   }
-  for (const type of ["drawStock", "buyDiscard", "layMelds", "layOff", "swapJoker", "discard"]) {
+  for (const type of ["drawStock", "buyDiscard", "layMelds", "layOff", "swapJoker", "shift", "discard"]) {
     expect(used[type]).toBeGreaterThan(0);
   }
 });

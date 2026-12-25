@@ -37,7 +37,10 @@ export function createGoOut(random: Random, fixedRound?: number): GoOutQuestion 
 function whyNot(selected: readonly Card[], type: "set" | "run", size: number): string {
   if (selected.length < size) {
     return "Je koos " + selected.length + (selected.length === 1 ? " kaart" : " kaarten") +
-      ". Je hebt er minstens " + size + " nodig.";
+      ". Je hebt er precies " + size + " nodig.";
+  }
+  if (selected.length > size) {
+    return "Leg er nu precies " + size + " neer. Wat je nog meer hebt, mag vanaf je volgende beurt.";
   }
   if (type === "set") {
     const set = buildSet(selected);
@@ -79,7 +82,7 @@ export function checkGoOut(question: GoOutQuestion, selected: readonly Card[]): 
   const meld = findMelds(selected).find(
     (option) => option.type === assignment.type && option.cards.length === selected.length
   );
-  if (meld !== undefined && selected.length >= assignment.size) {
+  if (meld !== undefined && selected.length === assignment.size) {
     return { correct: true, message: "Hiermee kom je uit.", solution: [meld] };
   }
   const reason = whyNot(selected, assignment.type, assignment.size);

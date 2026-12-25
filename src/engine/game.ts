@@ -1,7 +1,7 @@
 import { createDeck, handPenalty, shuffle } from "./cards";
 import type { Card, Random } from "./cards";
 import { ASSIGNMENTS, assignmentForRound, describeAssignment, meetsAssignment } from "./assignments";
-import { MIN_MELD_SIZE, addToMeld, buildMeld, isFull, swapJoker } from "./melds";
+import { addToMeld, buildMeld, removeFromMeld, swapJoker } from "./melds";
 import type { LayOffSide, Meld } from "./melds";
 import { failure, success } from "./result";
 import type { Result } from "./result";
@@ -41,6 +41,10 @@ export interface GameState {
   readonly discardPile: readonly Card[];
   readonly table: readonly TableMeld[];
   readonly nextMeldNumber: number;
+  // Heeft de speler die aan de beurt is al gekocht? Kopen mag 1 keer per beurt.
+  readonly hasBought: boolean;
+  // Is hij deze beurt uitgekomen? Dan mag hij pas de volgende beurt verder neerleggen.
+  readonly cameOut: boolean;
   // Stuivers van gekochte kaarten, in centen.
   readonly pot: number;
 }
@@ -61,6 +65,8 @@ export type Action =
   | { readonly type: "layMelds"; readonly melds: readonly MeldInput[] }
   | { readonly type: "layOff"; readonly cardId: string; readonly meldId: string; readonly side?: LayOffSide }
   | { readonly type: "swapJoker"; readonly cardId: string; readonly meldId: string; readonly use: JokerUse }
+  // Schuiven: een nieuwe combinatie van kaarten uit je hand en kaarten van tafel.
+  | { readonly type: "shift"; readonly meld: MeldInput }
   | { readonly type: "discard"; readonly cardId: string };
 
 function deal(
@@ -87,6 +93,8 @@ function deal(
     stock: deck.slice(used + 1),
     table: [],
     nextMeldNumber: 1,
+    hasBought: false,
+    cameOut: false,
     pot
   };
 }
@@ -137,7 +145,8 @@ function drawStock(state: GameState, random: Random): Result<GameState> {
   let stock = state.stock;
   let discardPile = state.discardPile;
   if (stock.length === 0) {
-    if (discardPile.length < 2) return failure("De stapel is leeg.");
+    // Alle kaarten zijn in handen of op tafel: dan valt er niets te pakken en speel je verder.
+    if (discardPile.length < 2) return success({ ...state, phase: "play" });
     stock = shuffle(discardPile.slice(0, -1), random);
     discardPile = discardPile.slice(-1);
   }
@@ -151,13 +160,15 @@ function drawStock(state: GameState, random: Random): Result<GameState> {
   });
 }
 
+// Kopen is een extra kaart: daarna pak je ook nog van de stapel.
 function buyDiscard(state: GameState): Result<GameState> {
+  if (state.hasBought) return failure("Je hebt deze beurt al gekocht. Pak nu een kaart van de stapel.");
   const card = state.discardPile[state.discardPile.length - 1];
   if (card === undefined) return failure("Er ligt geen kaart om te kopen.");
   const player = state.players[state.currentPlayer];
   return success({
     ...state,
-    phase: "play",
+    hasBought: true,
     players: updateCurrent(state, {
       hand: [...player.hand, card],
       money: player.money - BUY_PRICE
@@ -167,8 +178,20 @@ function buyDiscard(state: GameState): Result<GameState> {
   });
 }
 
+// Mag de speler alles neerleggen wat past? Dat is vanaf de beurt nadat hij is uitgekomen.
+export function mayPlayFreely(state: GameState): boolean {
+  return state.players[state.currentPlayer].isOut && !state.cameOut;
+}
+
+const JUST_OUT = "Je bent net uitgekomen. De rest mag vanaf je volgende beurt.";
+
+function notFree(state: GameState, move: string): string {
+  return state.cameOut ? JUST_OUT : move + " mag pas als je zelf bent uitgekomen.";
+}
+
 function layMelds(state: GameState, inputs: readonly MeldInput[]): Result<GameState> {
   if (inputs.length === 0) return failure("Kies eerst kaarten om neer te leggen.");
+  if (state.cameOut) return failure(JUST_OUT);
   const player = state.players[state.currentPlayer];
   const picked = takeCards(player.hand, inputs.flatMap((input) => input.cardIds));
   if (!picked.ok) return picked;
@@ -187,7 +210,11 @@ function layMelds(state: GameState, inputs: readonly MeldInput[]): Result<GameSt
   if (rest.length === 0) return failure("Houd 1 kaart over om weg te gooien.");
   const assignment = assignmentForRound(state.round);
   if (!player.isOut && !meetsAssignment(assignment, melds, rest.length)) {
-    return failure("Je voldoet nog niet aan de opdracht: " + describeAssignment(assignment) + ".");
+    return failure(
+      assignment.kind === "all"
+        ? "In dit spel leg je alles in 1 keer neer, op 1 kaart na."
+        : "Leg nu precies dit neer: " + describeAssignment(assignment) + ". De rest mag vanaf je volgende beurt."
+    );
   }
   const placed = melds.map((meld, i) => ({
     id: "meld-" + (state.nextMeldNumber + i),
@@ -196,6 +223,7 @@ function layMelds(state: GameState, inputs: readonly MeldInput[]): Result<GameSt
   }));
   return success({
     ...state,
+    cameOut: !player.isOut,
     players: updateCurrent(state, { hand: rest, isOut: true }),
     table: [...state.table, ...placed],
     nextMeldNumber: state.nextMeldNumber + placed.length
@@ -204,7 +232,7 @@ function layMelds(state: GameState, inputs: readonly MeldInput[]): Result<GameSt
 
 function layOff(state: GameState, cardId: string, meldId: string, side?: LayOffSide): Result<GameState> {
   const player = state.players[state.currentPlayer];
-  if (!player.isOut) return failure("Aanleggen mag pas als je zelf bent uitgekomen.");
+  if (!mayPlayFreely(state)) return failure(notFree(state, "Aanleggen"));
   const picked = takeCards(player.hand, [cardId]);
   if (!picked.ok) return picked;
   const { taken, rest } = picked.value;
@@ -223,7 +251,7 @@ function layOff(state: GameState, cardId: string, meldId: string, side?: LayOffS
 // Ruilen en opnieuw gebruiken is een actie, zodat een geruilde joker nooit in de hand kan blijven.
 function swapAndUseJoker(state: GameState, cardId: string, meldId: string, use: JokerUse): Result<GameState> {
   const player = state.players[state.currentPlayer];
-  if (!player.isOut) return failure("Een joker ruilen mag pas als je zelf bent uitgekomen.");
+  if (!mayPlayFreely(state)) return failure(notFree(state, "Een joker ruilen"));
   const picked = takeCards(player.hand, [cardId]);
   if (!picked.ok) return picked;
   const target = state.table.find((entry) => entry.id === meldId);
@@ -243,21 +271,53 @@ function swapAndUseJoker(state: GameState, cardId: string, meldId: string, use: 
   return layMelds(between, [use.meld]);
 }
 
-// Iedereen is uit, niets op tafel kan nog groeien en niemand heeft genoeg kaarten voor een
-// nieuwe combinatie. Elke beurt is dan 1 pakken en 1 weggooien, dus het spel eindigt nooit.
-export function isStuck(state: GameState): boolean {
-  return (
-    state.players.every((player) => player.isOut && player.hand.length < MIN_MELD_SIZE) &&
-    state.table.every((entry) => isFull(entry.meld))
-  );
+// Pakt kaarten van tafel en legt ze meteen met minstens 1 eigen kaart opnieuw neer.
+function shift(state: GameState, input: MeldInput): Result<GameState> {
+  if (!mayPlayFreely(state)) return failure(notFree(state, "Schuiven"));
+  const { hand } = state.players[state.currentPlayer];
+  if (new Set(input.cardIds).size !== input.cardIds.length) return failure("Je gebruikt dezelfde kaart twee keer.");
+  const onTable = state.table.flatMap((entry) => entry.meld.cards);
+  const cards: Card[] = [];
+  for (const id of input.cardIds) {
+    const card = [...hand, ...onTable].find((candidate) => candidate.id === id);
+    if (card === undefined) return failure("Deze kaart ligt niet op tafel en zit niet in je hand.");
+    cards.push(card);
+  }
+  const rest = hand.filter((card) => !input.cardIds.includes(card.id));
+  if (rest.length === hand.length) return failure("Gebruik minstens 1 kaart uit je eigen hand.");
+  if (rest.length === 0) return failure("Houd 1 kaart over om weg te gooien.");
+  if (hand.length - rest.length === cards.length) return failure("Kies ook een kaart van tafel.");
+  const meld = buildMeld({ type: input.type, cards });
+  if (!meld.ok) return meld;
+
+  let nextMeldNumber = state.nextMeldNumber;
+  const table: TableMeld[] = [];
+  for (const entry of state.table) {
+    if (!entry.meld.cards.some((card) => input.cardIds.includes(card.id))) {
+      table.push(entry);
+      continue;
+    }
+    const left = removeFromMeld(entry.meld, input.cardIds);
+    if (!left.ok) return left;
+    left.value.forEach((part, i) => {
+      table.push({ id: i === 0 ? entry.id : "meld-" + nextMeldNumber, owner: entry.owner, meld: part });
+      if (i > 0) nextMeldNumber += 1;
+    });
+  }
+  table.push({ id: "meld-" + nextMeldNumber, owner: state.currentPlayer, meld: meld.value });
+  return success({
+    ...state,
+    players: updateCurrent(state, { hand: rest }),
+    table,
+    nextMeldNumber: nextMeldNumber + 1
+  });
 }
 
-// De winnaar krijgt van elke verliezer een dubbeltje. Zonder winnaar (vastgelopen) betaalt niemand.
+// De winnaar heeft geen kaarten meer en krijgt van elke verliezer een dubbeltje.
 function scoreRound(players: readonly Player[]): Player[] {
   const winner = players.findIndex((player) => player.hand.length === 0);
   return players.map((player, i) => {
-    let prize = 0;
-    if (winner !== -1) prize = i === winner ? ROUND_PRIZE * (players.length - 1) : -ROUND_PRIZE;
+    const prize = i === winner ? ROUND_PRIZE * (players.length - 1) : -ROUND_PRIZE;
     return {
       ...player,
       roundScores: [...player.roundScores, handPenalty(player.hand)],
@@ -292,10 +352,11 @@ function discard(state: GameState, cardId: string): Result<GameState> {
     players: updateCurrent(state, { hand: rest }),
     discardPile: [...state.discardPile, ...taken]
   };
-  // ONBEVESTIGD: bij een vastgelopen spel telt iedereen de kaarten die hij nog heeft.
-  if (rest.length > 0 && !isStuck(next)) {
+  if (rest.length > 0) {
     return success({
       ...next,
+      hasBought: false,
+      cameOut: false,
       phase: "draw",
       currentPlayer: (state.currentPlayer + 1) % state.players.length
     });
@@ -311,7 +372,7 @@ export function applyAction(state: GameState, action: Action, random: Random): R
     return failure("Dit spel is afgelopen.");
   }
   const isDraw = action.type === "drawStock" || action.type === "buyDiscard";
-  if (state.phase === "draw" && !isDraw) return failure("Pak eerst een kaart.");
+  if (state.phase === "draw" && !isDraw) return failure("Pak eerst een kaart van de stapel.");
   if (state.phase === "play" && isDraw) return failure("Je hebt deze beurt al een kaart gepakt.");
   switch (action.type) {
     case "drawStock":
@@ -324,6 +385,8 @@ export function applyAction(state: GameState, action: Action, random: Random): R
       return layOff(state, action.cardId, action.meldId, action.side);
     case "swapJoker":
       return swapAndUseJoker(state, action.cardId, action.meldId, action.use);
+    case "shift":
+      return shift(state, action.meld);
     case "discard":
       return discard(state, action.cardId);
   }

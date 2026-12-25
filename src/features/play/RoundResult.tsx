@@ -22,9 +22,9 @@ export function RoundResult({ state, progress, change, onNext, onStop }: RoundRe
   const winner = state.players.findIndex((player) => player.hand.length === 0);
   const isLast = state.phase === "gameEnd";
   const potWinners = winners(state);
-  let roundText = "Niemand kon nog uit. Iedereen telt zijn eigen kaarten, zonder dubbeltjes.";
-  if (winner === HUMAN) roundText = "Je bent uit! Je krijgt van elke verliezer een dubbeltje.";
-  else if (winner !== -1) roundText = state.players[winner].name + " is uit en krijgt van elke verliezer een dubbeltje.";
+  const roundText = winner === HUMAN
+    ? "Je bent uit! Je krijgt van elke verliezer een dubbeltje."
+    : state.players[winner].name + " is uit en krijgt van elke verliezer een dubbeltje.";
 
   let title = winner === HUMAN ? "Gewonnen!" : "Spel " + state.round + " is klaar";
   if (isLast) title = potWinners.includes(HUMAN) ? "Jij wint de pot!" : "Het potje is klaar";

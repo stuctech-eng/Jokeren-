@@ -25,6 +25,7 @@ export function describeAssignment(assignment: Assignment): string {
   return assignment.size + (assignment.type === "set" ? " dezelfde" : " achter elkaar");
 }
 
+// Bij het uitkomen leg je precies neer wat het spel vraagt: 1 combinatie, niet groter.
 // cardsLeft: aantal kaarten dat na het neerleggen nog in de hand zit.
 export function meetsAssignment(
   assignment: Assignment,
@@ -32,7 +33,6 @@ export function meetsAssignment(
   cardsLeft: number
 ): boolean {
   if (assignment.kind === "all") return cardsLeft === 1;
-  return melds.some(
-    (meld) => meld.type === assignment.type && meld.cards.length >= assignment.size
-  );
+  const [meld] = melds;
+  return melds.length === 1 && meld.type === assignment.type && meld.cards.length === assignment.size;
 }

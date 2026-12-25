@@ -4,7 +4,9 @@ import type { GameState, TableMeld } from "../src/engine";
 import { cardsMissing, tallyOf } from "../src/modules/advice/tally";
 import { chooseAction } from "../src/modules/computer/computerPlayer";
 import { describeAction } from "../src/modules/table/describe";
-import { arrangeSelection, jokerFor, jokerLayOffOptions, jokerMeldAction, layAction, layOffOptions, whyNotLay } from "../src/modules/table/selection";
+import {
+  arrangeSelection, jokerFor, jokerLayOffOptions, jokerMeldAction, layAction, layOffOptions, shiftAction, takeableCards, whyNotLay
+} from "../src/modules/table/selection";
 import { giveTip } from "../src/modules/table/tips";
 import { parseSavedGame, serializeGame } from "../src/services/savedGame";
 import { c, cards } from "./support/cards";
@@ -18,7 +20,8 @@ function state(round: number, hand: string, table: TableMeld[] = [], isOut = fal
   const player = (name: string, codes: string, out: boolean) => ({ name, hand: cards(codes), isOut: out, roundScores: [], money: 0 });
   return {
     round, phase: "play", currentPlayer: 0, players: [player("Jij", hand, isOut), player("Annie", "sA rA", false)],
-    stock: cards("k2 k3 k4*"), discardPile: cards("r2* " + top), table, nextMeldNumber: 9, pot: 0
+    stock: cards("k2 k3 k4*"), discardPile: cards("r2* " + top), table, nextMeldNumber: 9,
+    hasBought: false, cameOut: false, pot: 0
   };
 }
 const random = createSeededRandom(4);
@@ -28,10 +31,16 @@ describe("kaarten neerleggen", () => {
     const melds = arrangeSelection(state(6, "h3 h4 h5 h6 h7 h8 s2"), cards("h8 h3 h5 h4 h7 h6"));
     expect(melds?.map((meld) => meld.cards.length)).toEqual([6]);
   });
-  it("legt opdracht en extra setje tegelijk neer", () => {
-    const s = state(1, "h8 s8 r8 k3 k4 k5 s2");
-    const action = layAction(s, cards("h8 k3 s8 k4 r8 k5"));
-    expect(action !== null && applyAction(s, action, random).ok).toBe(true);
+  it("bij het uitkomen alleen de opdracht, daarna alles tegelijk", () => {
+    const selected = cards("h8 k3 s8 k4 r8 k5");
+    const s = state(1, "h8 s8 r8 k3 k4 k5 k8 s2");
+    expect(layAction(s, selected)).toBeNull();
+    expect(whyNotLay(s, selected)).toContain("volgende beurt");
+    expect(layAction(s, cards("h8 s8 r8 k8"))).toBeNull();
+    expect(layAction(s, cards("h8 s8 r8"))).not.toBeNull();
+    const free = state(1, "h8 s8 r8 k3 k4 k5 s2", [], true);
+    const action = layAction(free, selected);
+    expect(action !== null && applyAction(free, action, random).ok).toBe(true);
   });
   it("spel 7 verdeelt 13 kaarten zelf", () => {
     const s = state(7, "h8 s8 r8 hB sB kB h2 s2 k2* h4 h5 h6 h7 s3");
@@ -69,6 +78,37 @@ describe("aanleggen en joker ruilen", () => {
   });
 });
 
+describe("schuiven aan tafel", () => {
+  const names = (list: readonly { id: string }[]) => list.map((card) => card.id);
+  it("laat zien welke kaarten je kunt pakken", () => {
+    const table = [onTable("run", "s6 s7 s8 s9 s10", "a"), onTable("set", "h8 s8* r8", "b"), onTable("set", "h9 s9* r9 J1", "c")];
+    const s = state(1, "h10 r10 s2", table, true);
+    expect(names(takeableCards(s, "a", []))).toEqual(names(cards("s6 s10")));
+    expect(names(takeableCards(s, "a", cards("s10")))).toEqual(names(cards("s6 s9 s10")));
+    expect(takeableCards(s, "b", [])).toEqual([]);
+    expect(names(takeableCards(s, "c", []))).toEqual(names(cards("h9 s9* r9")));
+    expect(takeableCards({ ...s, cameOut: true }, "a", [])).toEqual([]);
+  });
+  it("maakt een zet van eigen kaarten en kaarten van tafel", () => {
+    const s = state(1, "h10 r10 s2", [onTable("run", "s7 s8 s9 s10", "a")], true);
+    const action = shiftAction(cards("r10 h10"), cards("s10"));
+    expect(action !== null && applyAction(s, action, random).ok).toBe(true);
+    expect(shiftAction(cards("r10 s2"), cards("s10"))).toBeNull();
+  });
+  it("de computer schuift, en de tip legt het uit", () => {
+    const s = state(1, "h10 r10 s2", [onTable("run", "s7 s8 s9 s10", "a")], true);
+    expect(chooseAction(s, () => 0.999).type).toBe("shift");
+    const tip = giveTip(s, random);
+    expect(tip.text).toContain("schoppen 10");
+    expect([...tip.cardIds].sort()).toEqual(names(cards("h10 r10")));
+    expect(tip.tableIds).toEqual(names(cards("s10")));
+  });
+  it("schuift ook met 1 eigen kaart uit twee volle sets", () => {
+    const s = state(1, "h7 s2", [onTable("set", "h8 s8 r8 k8", "a"), onTable("set", "h9 s9 r9 k9*", "b")], true);
+    expect(chooseAction(s, () => 0.999).type).toBe("shift");
+  });
+});
+
 describe("computerspeler", () => {
   it("telt hoeveel kaarten nog missen", () => {
     const missing = (round: number, hand: string) => cardsMissing(tallyOf(cards(hand)), assignmentForRound(round));
@@ -80,6 +120,13 @@ describe("computerspeler", () => {
     const hand = "h8 s8 k2 s4 r6 kB hV sH rA k5 s7 r10 h3";
     expect(chooseAction({ ...state(1, hand, [], false, "r8"), phase: "draw" }, random).type).toBe("buyDiscard");
     expect(chooseAction({ ...state(1, hand, [], false, "k9"), phase: "draw" }, random).type).toBe("drawStock");
+  });
+  it("uitgekomen: koopt alleen een kaart die meer opruimt dan zichzelf", () => {
+    const draw = (hand: string, top: string) =>
+      chooseAction({ ...state(1, hand, [onTable("run", "s7 s8 s9", "a")], true, top), phase: "draw" }, () => 0.999).type;
+    expect(draw("h4 k6 r2", "s10")).toBe("drawStock");
+    expect(draw("h4 k4 r2", "s4")).toBe("buyDiscard");
+    expect(draw("sB k6 r2", "s10")).toBe("buyDiscard");
   });
   it("kiest zonder de kaarten van anderen te gebruiken", () => {
     const game = createGame(["a", "b", "c"], createSeededRandom(8));
@@ -115,6 +162,8 @@ describe("potje bewaren", () => {
     expect(parseSavedGame(serializeGame(game.value))).toEqual(game.value);
     expect(parseSavedGame(null)).toBeNull();
     expect(parseSavedGame(JSON.stringify({ format: 0, state: game.value }))).toBeNull();
+    const { hasBought: _bought, cameOut: _out, ...old } = game.value;
+    expect(parseSavedGame(JSON.stringify({ format: 1, state: old }))).toEqual(game.value);
     expect(() => parseSavedGame(serializeGame({ ...game.value, stock: [] }))).toThrow();
   });
 });

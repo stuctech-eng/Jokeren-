@@ -4,6 +4,8 @@ export interface Skill {
   readonly surprise: number;
   // Kans om iets over het hoofd te zien: een koop, een setje of een plek om aan te leggen.
   readonly overlook: number;
+  // Kans dat hij ziet dat hij kan schuiven.
+  readonly shifts: number;
   // Vanaf dit spel koopt hij ook kaarten waarmee hij nog niet meteen uitkomt.
   readonly buysAheadFrom: number;
 }
@@ -19,29 +21,29 @@ const NEVER = 99;
 
 export const LEVELS: readonly Level[] = [
   {
-    skill: { surprise: 0.5, overlook: 0.35, buysAheadFrom: NEVER },
-    strength: -255,
+    skill: { surprise: 0.5, overlook: 0.35, shifts: 0, buysAheadFrom: NEVER },
+    strength: -308,
     text: "Je tegenstanders gooien vaak zomaar iets weg en zien veel over het hoofd."
   },
   {
-    skill: { surprise: 0.3, overlook: 0.2, buysAheadFrom: NEVER },
-    strength: -140,
+    skill: { surprise: 0.3, overlook: 0.2, shifts: 0.1, buysAheadFrom: NEVER },
+    strength: -195,
     text: "Je tegenstanders gooien minder vaak zomaar een kaart weg."
   },
   {
-    skill: { surprise: 0.15, overlook: 0.1, buysAheadFrom: NEVER },
-    strength: -80,
-    text: "Je tegenstanders zien vaker waar ze kunnen aanleggen."
+    skill: { surprise: 0.15, overlook: 0.1, shifts: 0.4, buysAheadFrom: NEVER },
+    strength: -105,
+    text: "Je tegenstanders zien vaker waar ze kunnen aanleggen en gaan schuiven."
   },
   {
-    skill: { surprise: 0.08, overlook: 0.06, buysAheadFrom: NEVER },
-    strength: -40,
-    text: "Je tegenstanders maken nog maar weinig fouten."
+    skill: { surprise: 0.08, overlook: 0.06, shifts: 0.7, buysAheadFrom: NEVER },
+    strength: -64,
+    text: "Je tegenstanders maken weinig fouten en schuiven vaak met kaarten van tafel."
   },
   {
-    skill: { surprise: 0.01, overlook: 0, buysAheadFrom: 5 },
+    skill: { surprise: 0.01, overlook: 0, shifts: 1, buysAheadFrom: 5 },
     strength: 0,
-    text: "Je tegenstanders missen bijna niets en kopen vooruit bij de lange opdrachten."
+    text: "Je tegenstanders missen bijna niets, schuiven zodra het kan en kopen vooruit."
   }
 ];
 

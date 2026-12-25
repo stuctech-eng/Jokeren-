@@ -51,6 +51,8 @@ describe("niveau", () => {
     const now = repeat(START, "wwl");
     expect(parseProgress(serializeProgress(now))).toEqual(now);
     expect(parseProgress(null)).toEqual(START);
+    const old = JSON.stringify({ format: 1, progress: { rating: -30, games: 20, level: 4 } });
+    expect(parseProgress(old)).toEqual({ rating: LEVELS[3].strength, games: 20, level: 4 });
     expect(() => parseProgress(serializeProgress({ ...now, level: 9 }))).toThrow();
   });
 });

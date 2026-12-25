@@ -2,8 +2,8 @@ import type { GameState } from "../engine";
 import { logError } from "./diagnostics";
 
 const KEY = "jokermeester-potje";
-// Ophogen als de vorm van GameState verandert; oude potjes worden dan niet meer geladen.
-const FORMAT = 1;
+// Ophogen als de vorm van GameState verandert.
+const FORMAT = 2;
 const CARD_COUNT = 106;
 
 function isComplete(state: GameState): boolean {
@@ -16,12 +16,18 @@ function isComplete(state: GameState): boolean {
   return ids.length === CARD_COUNT && new Set(ids).size === CARD_COUNT;
 }
 
+function checked(state: GameState): GameState {
+  if (!isComplete(state)) throw new Error("Het bewaarde potje is niet compleet");
+  return state;
+}
+
 export function parseSavedGame(text: string | null): GameState | null {
   if (text === null) return null;
   const saved = JSON.parse(text) as { readonly format: number; readonly state: GameState };
+  // Potjes van voor de nieuwe beurtregels missen twee velden.
+  if (saved.format === 1) return checked({ ...saved.state, hasBought: false, cameOut: false });
   if (saved.format !== FORMAT) return null;
-  if (!isComplete(saved.state)) throw new Error("Het bewaarde potje is niet compleet");
-  return saved.state;
+  return checked(saved.state);
 }
 
 export function serializeGame(state: GameState): string {

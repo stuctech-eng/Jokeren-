@@ -1,83 +1,25 @@
-import {
-  addToMeld, assignmentForRound, findMelds, findWayOut, handPenalty, isJoker, swapJoker
-} from "../../engine";
-import type { Action, Card, GameState, LayOffSide, Meld, MeldInput, MeldProposal, Random } from "../../engine";
+import { assignmentForRound, findSureWayOut, findWayOut, isJoker, mayPlayFreely } from "../../engine";
+import type { Action, Card, GameState, Random } from "../../engine";
 import { chooseDiscardSlot } from "../advice/playOn";
+import { cardsMissing, slotOf, tallyOf } from "../advice/tally";
+import { cardsLeftAfterPlaying, findFreeMove, toInput } from "./freeMoves";
 import { BEST_SKILL } from "./levels";
 import type { Skill } from "./levels";
-import { cardsMissing, slotOf, tallyOf } from "../advice/tally";
 
-export function toInput(meld: MeldProposal): MeldInput {
-  return { type: meld.type, cardIds: meld.cards.map((card) => card.id) };
-}
-
-function sideFor(meld: Meld, card: Card): LayOffSide | null {
-  for (const side of ["end", "start"] as const) {
-    if (addToMeld(meld, card, side).ok) return side;
-  }
-  return null;
-}
-
-function bestMeld(hand: readonly Card[]): MeldProposal | null {
-  let best: MeldProposal | null = null;
-  let most = 0;
-  for (const meld of findMelds(hand)) {
-    const points = handPenalty(meld.cards);
-    if (meld.cards.length < hand.length && points > most) {
-      best = meld;
-      most = points;
-    }
-  }
-  return best;
-}
-
-function wantsToBuy(state: GameState, skill: Skill): boolean {
-  const player = state.players[state.currentPlayer];
+function wantsToBuy(state: GameState, skill: Skill, mayShift: boolean): boolean {
+  const { hand, isOut } = state.players[state.currentPlayer];
   const top = state.discardPile[state.discardPile.length - 1];
-  if (top === undefined) return false;
-  const together = [...player.hand, top];
-  if (player.isOut) {
-    if (state.table.some((entry) => sideFor(entry.meld, top) !== null)) return true;
-    return findMelds(together).some(
-      (meld) => meld.cards.includes(top) && meld.cards.length < together.length
-    );
+  if (top === undefined || state.hasBought) return false;
+  const together = [...hand, top];
+  if (isOut) {
+    // Een gekochte kaart is er een extra, dus hij moet meer dan zichzelf kwijtraken.
+    return cardsLeftAfterPlaying(state, together, mayShift) < cardsLeftAfterPlaying(state, hand, mayShift);
   }
   const assignment = assignmentForRound(state.round);
-  if (findWayOut(together, assignment) !== null) return true;
+  if (findSureWayOut(hand, assignment) !== null) return false;
+  if (findSureWayOut(together, assignment) !== null) return true;
   if (state.round < skill.buysAheadFrom) return false;
-  return cardsMissing(tallyOf(together), assignment) < cardsMissing(tallyOf(player.hand), assignment);
-}
-
-function findSwap(state: GameState, hand: readonly Card[]): Action | null {
-  for (const card of hand) {
-    for (const entry of state.table) {
-      const swapped = swapJoker(entry.meld, card);
-      if (!swapped.ok) continue;
-      for (const target of state.table) {
-        const meld = target.id === entry.id ? swapped.value.meld : target.meld;
-        const side = sideFor(meld, swapped.value.joker);
-        if (side === null) continue;
-        return {
-          type: "swapJoker",
-          cardId: card.id,
-          meldId: entry.id,
-          use: { kind: "layOff", meldId: target.id, side }
-        };
-      }
-    }
-  }
-  return null;
-}
-
-function findLayOff(state: GameState, hand: readonly Card[]): Action | null {
-  const dearestFirst = [...hand].sort((a, b) => handPenalty([b]) - handPenalty([a]));
-  for (const card of dearestFirst) {
-    for (const entry of state.table) {
-      const side = sideFor(entry.meld, card);
-      if (side !== null) return { type: "layOff", cardId: card.id, meldId: entry.id, side };
-    }
-  }
-  return null;
+  return cardsMissing(tallyOf(together), assignment) < cardsMissing(tallyOf(hand), assignment);
 }
 
 function chooseDiscard(state: GameState, random: Random, skill: Skill): Card {
@@ -96,17 +38,14 @@ function chooseDiscard(state: GameState, random: Random, skill: Skill): Card {
 export function chooseAction(state: GameState, random: Random, skill: Skill = BEST_SKILL): Action {
   const { hand, isOut } = state.players[state.currentPlayer];
   if (state.phase === "draw") {
-    const stockEmpty = state.stock.length === 0 && state.discardPile.length < 2;
-    const buys = random() >= skill.overlook && wantsToBuy(state, skill);
-    return stockEmpty || buys ? { type: "buyDiscard" } : { type: "drawStock" };
+    const buys = random() >= skill.overlook && wantsToBuy(state, skill, random() < skill.shifts);
+    return buys ? { type: "buyDiscard" } : { type: "drawStock" };
   }
   if (!isOut) {
     const way = findWayOut(hand, assignmentForRound(state.round));
     if (way !== null) return { type: "layMelds", melds: way.map(toInput) };
-  } else if (hand.length > 1 && random() >= skill.overlook) {
-    const meld = bestMeld(hand);
-    if (meld !== null) return { type: "layMelds", melds: [toInput(meld)] };
-    const move = findSwap(state, hand) ?? findLayOff(state, hand);
+  } else if (mayPlayFreely(state) && random() >= skill.overlook) {
+    const move = findFreeMove(state, random() < skill.shifts);
     if (move !== null) return move;
   }
   return { type: "discard", cardId: chooseDiscard(state, random, skill).id };

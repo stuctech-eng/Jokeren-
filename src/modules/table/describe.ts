@@ -22,6 +22,8 @@ export function describeAction(before: GameState, action: Action): string {
       return "legt " + nameOf(action.cardId) + " aan";
     case "swapJoker":
       return "ruilt de joker voor " + nameOf(action.cardId);
+    case "shift":
+      return "schuift met kaarten van tafel";
     case "discard":
       return "gooit " + nameOf(action.cardId) + " weg";
   }

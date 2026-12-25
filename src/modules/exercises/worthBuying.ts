@@ -1,4 +1,4 @@
-import { assignmentForRound, findWayOut, isNormal, shuffle } from "../../engine";
+import { assignmentForRound, findSureWayOut, isNormal, shuffle } from "../../engine";
 import type { Card, Random } from "../../engine";
 import { adviseBuy } from "../advice/buyAdvice";
 import type { BuyAdvice, BuyVerdict } from "../advice/buyAdvice";
@@ -43,7 +43,7 @@ export function createWorthBuying(random: Random): WorthBuyingQuestion {
     const kept = mixed.filter((card) => card !== wanted).slice(1);
     const hand = shuffle([...kept, ...takeRandom(deck, HAND_BEFORE_DRAW - kept.length)], random);
     const offered = wantedVerdict === "stock" ? deck.find((card) => looksUseful(card, wanted)) : wanted;
-    if (offered === undefined || findWayOut([...hand, offered], assignment) !== null) return null;
+    if (offered === undefined || findSureWayOut([...hand, offered], assignment) !== null) return null;
     const quick = adviseBuy(hand, offered, round, random, QUICK_SAMPLES);
     if (quick.verdict !== wantedVerdict) return null;
     if (Math.max(quick.buy.chance, quick.stock.chance) < MIN_CHANCE) return null;
@@ -55,7 +55,7 @@ export function createWorthBuying(random: Random): WorthBuyingQuestion {
 export function checkWorthBuying(question: WorthBuyingQuestion, buys: boolean): WorthBuyingResult {
   const { advice, offered } = question;
   if (advice.verdict === "either") {
-    return { correct: true, message: "Het scheelt iets, maar niet veel. Kopen en pakken zijn allebei te verdedigen." };
+    return { correct: true, message: "Het scheelt iets, maar niet veel. Wel en niet kopen zijn allebei te verdedigen." };
   }
   const correct = buys === (advice.verdict === "buy");
   return {
@@ -63,6 +63,6 @@ export function checkWorthBuying(question: WorthBuyingQuestion, buys: boolean): 
     message:
       advice.verdict === "buy"
         ? "Met " + cardName(offered) + " stijgt je kans flink. Dat is een stuiver waard."
-        : "Met " + cardName(offered) + " kom je nauwelijks verder dan met een kaart van de stapel, en die is gratis."
+        : "Met " + cardName(offered) + " kom je nauwelijks sneller uit. Het kost een stuiver en je hebt 1 kaart meer in je hand."
   };
 }

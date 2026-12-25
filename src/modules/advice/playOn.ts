@@ -11,6 +11,12 @@ const SAMPLES = 1000;
 // Spel 7 kost per potje veel meer rekenwerk.
 const SAMPLES_ALL = 500;
 
+function slotsOf(tally: Tally): number[] {
+  const slots: number[] = [];
+  for (let slot = 0; slot < SLOT_COUNT; slot += 1) if (tally[slot] > 0) slots.push(slot);
+  return slots;
+}
+
 export function samplesFor(round: number): number {
   return round === ASSIGNMENTS.length ? SAMPLES_ALL : SAMPLES;
 }
@@ -63,8 +69,10 @@ export function chooseDiscardSlot(tally: Tally, assignment: Assignment): number 
   return worst;
 }
 
-// Punten die overblijven als je nu uitkomt, alles neerlegt wat past en de duurste losse kaart weggooit.
-function pointsAfterGoingOut(tally: Tally, assignment: Assignment): number {
+// Punten die overblijven nadat je bent uitgekomen en de duurste losse kaart hebt weggegooid.
+// De beurt van uitkomen leg je alleen de opdracht neer. Heb je daarna nog een beurt (playsOn),
+// dan gaat ook de rest neer die past, en mag de opdracht zelf langer worden.
+function pointsAfterGoingOut(tally: Tally, assignment: Assignment, playsOn: boolean): number {
   if (assignment.kind === "all") return 0;
   let fewest = tallyPenalty(tally);
   const consider = (slots: readonly number[]): void => {
@@ -73,7 +81,7 @@ function pointsAfterGoingOut(tally: Tally, assignment: Assignment): number {
     const rest = tally.slice();
     for (const slot of slots) if (tally[slot] > 0) rest[slot] -= 1;
     rest[JOKER_SLOT] -= jokers;
-    const left = leastLeftover(rest, "points");
+    const left = playsOn ? leastLeftover(rest, "points") : { cost: tallyPenalty(rest), slots: slotsOf(rest) };
     if (left === null) return;
     const dearest = left.slots.reduce((most, slot) => Math.max(most, slotPenalty(slot)), 0);
     fewest = Math.min(fewest, left.cost - dearest);
@@ -81,7 +89,7 @@ function pointsAfterGoingOut(tally: Tally, assignment: Assignment): number {
   if (assignment.type === "set") {
     for (let rank = 0; rank < RANKS; rank += 1) {
       const slots = [0, 1, 2, 3].map((suit) => suit * RANKS + rank);
-      consider(slots);
+      if (playsOn || assignment.size === slots.length) consider(slots);
       if (assignment.size === 3) slots.forEach((_, i) => consider(slots.filter((__, j) => j !== i)));
     }
     return fewest;
@@ -89,6 +97,7 @@ function pointsAfterGoingOut(tally: Tally, assignment: Assignment): number {
   for (let suit = 0; suit < SUIT_COUNT; suit += 1) {
     for (let start = 0; start + assignment.size <= RANKS; start += 1) {
       for (let size = assignment.size; start + size <= RANKS; size += 1) {
+        if (size > assignment.size && !playsOn) break;
         const missing = size - presentInWindow(tally, suit, start, size);
         if (missing > tally[JOKER_SLOT]) break;
         consider(Array.from({ length: size }, (_, i) => suit * RANKS + start + i));
@@ -103,16 +112,18 @@ export interface Outcome {
   readonly points: number;
 }
 
-// kept: 13 kaarten. Elke beurt: pak de volgende kaart, kom uit als het kan, gooi anders weg.
+// kept: je hand voor het pakken. Elke beurt: pak de volgende kaart, kom uit als het kan, gooi anders weg.
 export function playOn(
   kept: Tally,
   draws: readonly number[],
   assignment: Assignment
 ): Outcome {
   const tally = kept.slice();
-  for (const draw of draws) {
-    tally[draw] += 1;
-    if (canGoOut(tally, assignment)) return { out: true, points: pointsAfterGoingOut(tally, assignment) };
+  for (let turn = 0; turn < draws.length; turn += 1) {
+    tally[draws[turn]] += 1;
+    if (canGoOut(tally, assignment)) {
+      return { out: true, points: pointsAfterGoingOut(tally, assignment, turn < draws.length - 1) };
+    }
     tally[chooseDiscardSlot(tally, assignment)] -= 1;
   }
   return { out: false, points: tallyPenalty(tally) };

@@ -1,6 +1,9 @@
-import { applyAction, assignmentForRound, describeAssignment, findFullCover, findMelds, isJoker, meetsAssignment, buildMeld, swapJoker } from "../../engine";
+import {
+  applyAction, assignmentForRound, buildMeld, describeAssignment, findFullCover, findMelds, isJoker,
+  mayPlayFreely, meetsAssignment, removeFromMeld, swapJoker
+} from "../../engine";
 import type { Action, Card, GameState, LayOffSide, MeldProposal } from "../../engine";
-import { toInput } from "../computer/computerPlayer";
+import { toInput } from "../computer/freeMoves";
 
 export interface MoveOption {
   readonly label: string;
@@ -19,13 +22,11 @@ export function arrangeSelection(state: GameState, selected: readonly Card[]): M
   const player = state.players[state.currentPlayer];
   const assignment = assignmentForRound(state.round);
   if (player.isOut || assignment.kind === "all") return selected.length === 0 ? null : findFullCover(selected);
-  for (const proposal of findMelds(selected)) {
-    const meld = buildMeld(proposal);
-    if (!meld.ok || !meetsAssignment(assignment, [meld.value], 1)) continue;
-    const rest = findFullCover(selected.filter((card) => !proposal.cards.includes(card)));
-    if (rest !== null) return [proposal, ...rest];
-  }
-  return null;
+  const proposal = findMelds(selected).find((option) => {
+    const meld = buildMeld(option);
+    return option.cards.length === selected.length && meld.ok && meetsAssignment(assignment, [meld.value], 1);
+  });
+  return proposal === undefined ? null : [proposal];
 }
 
 export function layAction(state: GameState, selected: readonly Card[]): Action | null {
@@ -36,8 +37,8 @@ export function layAction(state: GameState, selected: readonly Card[]): Action |
 export function whyNotLay(state: GameState, selected: readonly Card[]): string {
   const player = state.players[state.currentPlayer];
   if (!player.isOut && findFullCover(selected) !== null) {
-    return "Dit past bij elkaar, maar voor dit spel heb je nodig: " +
-      describeAssignment(assignmentForRound(state.round)).toLowerCase() + ".";
+    return "Leg nu precies dit neer: " + describeAssignment(assignmentForRound(state.round)).toLowerCase() +
+      ". De rest mag vanaf je volgende beurt.";
   }
   return "Deze kaarten passen niet allemaal in een setje of rijtje.";
 }
@@ -62,7 +63,7 @@ export function layOffOptions(state: GameState, card: Card, meldId: string): Mov
 export function jokerFor(state: GameState, card: Card, meldId: string): Card | null {
   const player = state.players[state.currentPlayer];
   const target = state.table.find((entry) => entry.id === meldId);
-  if (!player.isOut || player.hand.length < 2 || target === undefined) return null;
+  if (!mayPlayFreely(state) || player.hand.length < 2 || target === undefined) return null;
   const swapped = swapJoker(target.meld, card);
   return swapped.ok ? swapped.value.joker : null;
 }
@@ -98,4 +99,23 @@ export function jokerMeldAction(
     type: "swapJoker", cardId: card.id, meldId, use: { kind: "newMeld", meld: toInput(meld) }
   };
   return isAllowed(state, action) ? action : null;
+}
+
+// Welke kaarten je uit deze combinatie kunt pakken, naast wat je er al uit hebt gekozen.
+export function takeableCards(state: GameState, meldId: string, chosen: readonly Card[]): Card[] {
+  const target = state.table.find((entry) => entry.id === meldId);
+  if (target === undefined || !mayPlayFreely(state)) return [];
+  const { meld } = target;
+  const taken = meld.cards.filter((card) => chosen.some((other) => other.id === card.id));
+  return meld.cards.filter((card) => {
+    if (taken.includes(card)) return true;
+    return removeFromMeld(meld, [...taken, card].map((other) => other.id)).ok;
+  });
+}
+
+// Eigen kaarten en kaarten van tafel samen als 1 nieuwe combinatie.
+export function shiftAction(selected: readonly Card[], fromTable: readonly Card[]): Action | null {
+  const all = [...selected, ...fromTable];
+  const meld = findMelds(all).find((option) => option.cards.length === all.length);
+  return meld === undefined ? null : { type: "shift", meld: toInput(meld) };
 }

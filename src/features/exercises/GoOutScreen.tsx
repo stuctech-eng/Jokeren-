@@ -55,7 +55,7 @@ export function GoOutScreen({ round }: { round?: number }) {
       <p>
         {isLast
           ? "Tik op de kaart die je weggooit. De andere 13 moeten allemaal passen."
-          : "Tik op de kaarten waarmee je aan de opdracht voldoet."}
+          : "Tik precies de kaarten aan die het spel vraagt, niet meer."}
       </p>
       <Hand cards={question.hand} selected={selected} onToggle={answer === null ? toggle : undefined} />
       {answer === null ? null : (

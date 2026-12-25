@@ -80,10 +80,24 @@ export function addToMeld(meld: Meld, card: Card, side?: LayOffSide): Result<Mel
   return failure("Deze kaart sluit niet aan op het rijtje.");
 }
 
-// Een volle set (4 soorten) of een rijtje van 2 t/m aas kan niet meer groeien.
-export function isFull(meld: Meld): boolean {
-  const maximum = meld.type === "set" ? MAX_SET_SIZE : HIGHEST_RANK - LOWEST_RANK + 1;
-  return meld.cards.length >= maximum;
+// Pakt kaarten uit een combinatie. Geeft terug wat blijft liggen; een rijtje kan in tweeen vallen.
+export function removeFromMeld(meld: Meld, cardIds: readonly string[]): Result<readonly Meld[]> {
+  if (meld.cards.some((card) => cardIds.includes(card.id) && isJoker(card))) {
+    return failure("Een joker pak je alleen door hem te ruilen voor de echte kaart.");
+  }
+  const parts: Card[][] = [[]];
+  for (const card of meld.cards) {
+    if (!cardIds.includes(card.id)) parts[parts.length - 1].push(card);
+    else if (meld.type === "run") parts.push([]);
+  }
+  const left: Meld[] = [];
+  for (const cards of parts) {
+    if (cards.length === 0) continue;
+    const part = buildMeld({ type: meld.type, cards });
+    if (!part.ok) return failure("Dat kan niet: wat op tafel blijft liggen, klopt dan niet meer.");
+    left.push(part.value);
+  }
+  return success(left);
 }
 
 // In een set vervangt de joker elke soort die nog ontbreekt.

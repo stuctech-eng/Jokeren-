@@ -4,6 +4,8 @@ import {
 import type { Card, MeldProposal, Random, Suit } from "../../engine";
 
 const JOKER_CHANCE = 0.2;
+const FULL_HAND = 13;
+// Verdelingen van 13 kaarten; voor 14 komt er 1 kaart bij de laatste combinatie.
 const FULL_HAND_SPLITS = [[3, 3, 3, 4], [3, 3, 7], [4, 4, 5], [3, 4, 6], [3, 5, 5]];
 const MAX_ATTEMPTS = 5000;
 
@@ -66,8 +68,13 @@ export function plantMeld(
   return { type, cards };
 }
 
-// Kaarten waarmee je in dit spel uit kunt komen; bij spel 7 zijn dat er 13.
-export function plantWayOut(deck: Card[], round: number, random: Random): Card[] | null {
+// Kaarten waarmee je in dit spel uit kunt komen; bij spel 7 zijn dat er fullHand.
+export function plantWayOut(
+  deck: Card[],
+  round: number,
+  random: Random,
+  fullHand = FULL_HAND
+): Card[] | null {
   const assignment = assignmentForRound(round);
   const withJoker = random() < JOKER_CHANCE;
   if (assignment.kind === "meld") {
@@ -75,7 +82,8 @@ export function plantWayOut(deck: Card[], round: number, random: Random): Card[]
     return meld === null ? null : [...meld.cards];
   }
   const cards: Card[] = [];
-  const sizes = pick(FULL_HAND_SPLITS, random);
+  const split = pick(FULL_HAND_SPLITS, random);
+  const sizes = split.map((size, i) => (i === split.length - 1 ? size + fullHand - FULL_HAND : size));
   for (let i = 0; i < sizes.length; i += 1) {
     const type = sizes[i] <= 4 && random() < 0.5 ? "set" : "run";
     const meld = plantMeld(deck, type, sizes[i], withJoker && i === 0, random);
