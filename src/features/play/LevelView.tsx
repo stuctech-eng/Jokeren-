@@ -1,5 +1,5 @@
 import { LEVELS } from "../../modules/computer/levels";
-import { levelPercent, levelScore } from "../../modules/progress/level";
+import { levelPercent, levelScore, pointsToNextLevel } from "../../modules/progress/level";
 import type { LevelChange, Progress } from "../../modules/progress/level";
 
 export function LevelBar({ progress }: { progress: Progress }) {
@@ -13,6 +13,9 @@ export function LevelBar({ progress }: { progress: Progress }) {
       <div className="level-track" role="img" aria-label={percent + " procent van dit niveau"}>
         <span style={{ width: percent + "%" }} />
       </div>
+      {progress.level < LEVELS.length ? (
+        <p className="level-next">Nog {pointsToNextLevel(progress)} {pointsToNextLevel(progress) === 1 ? "punt" : "punten"} tot niveau {progress.level + 1}</p>
+      ) : null}
     </div>
   );
 }

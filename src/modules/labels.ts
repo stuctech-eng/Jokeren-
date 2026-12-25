@@ -61,3 +61,7 @@ export function describeMeld(meld: MeldProposal): string {
   if (jokerIndex === -1) return upper;
   return upper + " De joker is hier " + placeName(suit, startRank + jokerIndex) + ".";
 }
+
+export function joinNames(names: readonly string[]): string {
+  return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " en " + names[names.length - 1];
+}

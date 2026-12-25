@@ -1,52 +1,53 @@
-import { useState } from "react";
-import { PATHS } from "../../services/router";
-import { Screen } from "../../ui/Screen";
+import { useEffect, useState } from "react";
 import { GameTable } from "./GameTable";
-import { LevelBar } from "./LevelView";
+import { GameMenu, NewGame } from "./GameMenu";
 import { RoundResult } from "./RoundResult";
 import { usePlay } from "./usePlay";
 
-const OPPONENT_CHOICES = [1, 2, 3];
+type View = "menu" | "newGame" | "table";
 
 export function PlayScreen() {
   const play = usePlay();
-  const [opened, setOpened] = useState(false);
+  const [view, setView] = useState<View>("menu");
   const { state } = play;
 
-  if (state === null || !opened) {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
+
+  if (state === null || view === "newGame") {
     return (
-      <Screen title="Een potje spelen">
-        <p>Je speelt alle 7 spellen, met punten, stuivers en de pot.</p>
-        <LevelBar progress={play.progress} />
-        {state === null ? null : (
-          <button type="button" className="button" onClick={() => setOpened(true)}>
-            Verder met spel {state.round}
-          </button>
-        )}
-        <h2>{state === null ? "Tegen hoeveel spelers?" : "Of begin een nieuw potje"}</h2>
-        <div className="choices">
-          {OPPONENT_CHOICES.map((count) => (
-            <button
-              key={count}
-              type="button"
-              className={state === null ? "button" : "button is-quiet"}
-              onClick={() => {
-                play.start(count);
-                setOpened(true);
-              }}
-            >
-              {count}
-            </button>
-          ))}
-        </div>
-        <p className="hint">Je tegenstanders passen zich na elk spel aan jou aan. Ze kijken nooit in je kaarten. Winnen van meer spelers telt zwaarder.</p>
-        <p className="hint">Je potje wordt op dit toestel bewaard. Je kunt altijd stoppen en later verdergaan.</p>
-        <a className="text-link" href={PATHS.rules}>Spelregels lezen</a>
-      </Screen>
+      <NewGame
+        current={state}
+        progress={play.progress}
+        onStart={(opponents) => {
+          play.start(opponents);
+          setView("table");
+        }}
+        onBack={() => setView("table")}
+      />
+    );
+  }
+  if (view === "menu") {
+    return (
+      <GameMenu
+        state={state}
+        progress={play.progress}
+        onContinue={() => setView("table")}
+        onNew={() => setView("newGame")}
+      />
     );
   }
   if (state.phase === "roundEnd" || state.phase === "gameEnd") {
     return <RoundResult state={state} progress={play.progress} change={play.change} onNext={play.nextRound} onStop={play.stop} />;
   }
-  return <GameTable state={state} moves={play.moves} level={play.progress.level} act={play.act} />;
+  return (
+    <GameTable
+      state={state}
+      moves={play.moves}
+      level={play.progress.level}
+      act={play.act}
+      onNew={() => setView("newGame")}
+    />
+  );
 }

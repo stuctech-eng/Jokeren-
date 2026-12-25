@@ -67,3 +67,7 @@ export function levelPercent({ rating, level }: Progress): number {
 export function levelScore(progress: Progress): number {
   return progress.level * 100 + levelPercent(progress);
 }
+
+export function pointsToNextLevel(progress: Progress): number {
+  return 100 - levelPercent(progress);
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.2 (25-12-2026)
+
+- Een potje spelen is duidelijker: je ziet in welk spel je zit en tegen wie, met de knop Verder spelen
+- Nieuw potje heeft een eigen scherm: 1, 2 of 3 tegenstanders met hun namen, en een waarschuwing als je potje dan stopt
+- Een nieuw potje beginnen kan ook tijdens het spelen, onder Stand
+- Bij Stand staan de speelknoppen niet meer in beeld
+- Bij je niveau staat hoeveel punten je nog nodig hebt voor het volgende
+
 ## 0.8.1 (25-12-2026)
 
 - Neerleggen mag nu ook voor het pakken van de stapel: uitkomen, setjes, aanleggen, schuiven en de joker ruilen

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "../src/modules/computer/levels";
-import { START, afterRound, levelPercent, levelScore, winChance } from "../src/modules/progress/level";
+import { START, afterRound, levelPercent, levelScore, pointsToNextLevel, winChance } from "../src/modules/progress/level";
 import type { Progress } from "../src/modules/progress/level";
 import { parseProgress, serializeProgress } from "../src/services/savedProgress";
 
@@ -9,6 +9,11 @@ function repeat(progress: Progress, results: string, opponents = 1): Progress {
 }
 
 describe("niveau", () => {
+  it("score en punten tot het volgende niveau tellen samen op tot het hele niveau", () => {
+    for (const progress of [START, repeat(START, "www"), repeat(START, "lll")]) {
+      expect(levelScore(progress) + pointsToNextLevel(progress)).toBe((progress.level + 1) * 100);
+    }
+  });
   it("elk niveau is sterker dan het vorige", () => {
     for (let i = 1; i < LEVELS.length; i += 1) {
       expect(LEVELS[i].strength).toBeGreaterThan(LEVELS[i - 1].strength);

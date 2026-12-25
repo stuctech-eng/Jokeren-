@@ -19,6 +19,7 @@ interface GameTableProps {
   readonly moves: Readonly<Record<number, string>>;
   readonly level: number;
   readonly act: (action: Action) => string | null;
+  readonly onNew: () => void;
 }
 
 // Een geruilde joker die nog een plek moet krijgen.
@@ -37,7 +38,7 @@ interface Choice {
   readonly run: () => void;
 }
 
-export function GameTable({ state, moves, level, act }: GameTableProps) {
+export function GameTable({ state, moves, level, act, onNew }: GameTableProps) {
   const [selected, setSelected] = useState<readonly Card[]>([]);
   // Kaarten van tafel die je pakt om te schuiven, en de combinatie waaruit je er nu een kiest.
   const [fromTable, setFromTable] = useState<readonly Card[]>([]);
@@ -216,7 +217,12 @@ export function GameTable({ state, moves, level, act }: GameTableProps) {
       </header>
       <main className="content game">
         <h1 className="assignment"><span>Spel {state.round}</span> {describeAssignment(assignmentForRound(state.round))}</h1>
-        {showScores ? <ScoreTable state={state} /> : (
+        {showScores ? (
+          <>
+            <ScoreTable state={state} />
+            <button type="button" className="text-link" onClick={onNew}>Nieuw potje beginnen</button>
+          </>
+        ) : (
           <>
             <ul className="opponents">
               {state.players.map((player, i) => i === HUMAN ? null : (
@@ -270,46 +276,48 @@ export function GameTable({ state, moves, level, act }: GameTableProps) {
           </>
         )}
       </main>
-      <footer className="actions is-stacked">
-        <p className="status" role="status">{message ?? status}</p>
-        {picking === null ? null : (
-          <div className="hand pick-row">
-            {canPick.map((card) => (
-              <PlayingCard
-                key={card.id}
-                card={card}
-                selected={fromTable.some((other) => other.id === card.id)}
-                onSelect={() => pickFromTable(card)}
-              />
+      {showScores ? null : (
+        <footer className="actions is-stacked">
+          <p className="status" role="status">{message ?? status}</p>
+          {picking === null ? null : (
+            <div className="hand pick-row">
+              {canPick.map((card) => (
+                <PlayingCard
+                  key={card.id}
+                  card={card}
+                  selected={fromTable.some((other) => other.id === card.id)}
+                  onSelect={() => pickFromTable(card)}
+                />
+              ))}
+            </div>
+          )}
+          <div className="action-row">
+            {choices.map((choice) => (
+              <button key={choice.label} type="button" className="button" onClick={choice.run}>{choice.label}</button>
             ))}
+            {canDraw && !isBusy ? (
+              <>
+                {isLaying ? layButton : null}
+                <button type="button" className={isLaying ? "button is-quiet" : "button"} onClick={() => draw("drawStock")}>Van de stapel</button>
+                {isLaying ? null : (
+                  <button type="button" className="button is-quiet" disabled={state.hasBought || top === undefined} onClick={() => draw("buyDiscard")}>Kopen</button>
+                )}
+              </>
+            ) : null}
+            {(canPlay && choices.length === 0 && picking === null) || (canDraw && pending !== null) ? (
+              <>
+                {layButton}
+                {pending === null && fromTable.length === 0 ? (
+                  <button type="button" className="button" disabled={single === null} onClick={() => single && discard(single)}>Weggooien</button>
+                ) : null}
+              </>
+            ) : null}
+            {isBusy || fromTable.length > 0 || (canDraw && isLaying)
+              ? <button type="button" className="button is-quiet" onClick={clear}>Terug</button>
+              : <button type="button" className="button is-quiet is-tip" disabled={!myTurn} onClick={tip}>Tip</button>}
           </div>
-        )}
-        <div className="action-row">
-          {choices.map((choice) => (
-            <button key={choice.label} type="button" className="button" onClick={choice.run}>{choice.label}</button>
-          ))}
-          {canDraw && !isBusy ? (
-            <>
-              {isLaying ? layButton : null}
-              <button type="button" className={isLaying ? "button is-quiet" : "button"} onClick={() => draw("drawStock")}>Van de stapel</button>
-              {isLaying ? null : (
-                <button type="button" className="button is-quiet" disabled={state.hasBought || top === undefined} onClick={() => draw("buyDiscard")}>Kopen</button>
-              )}
-            </>
-          ) : null}
-          {(canPlay && choices.length === 0 && picking === null) || (canDraw && pending !== null) ? (
-            <>
-              {layButton}
-              {pending === null && fromTable.length === 0 ? (
-                <button type="button" className="button" disabled={single === null} onClick={() => single && discard(single)}>Weggooien</button>
-              ) : null}
-            </>
-          ) : null}
-          {isBusy || fromTable.length > 0 || (canDraw && isLaying)
-            ? <button type="button" className="button is-quiet" onClick={clear}>Terug</button>
-            : <button type="button" className="button is-quiet is-tip" disabled={!myTurn} onClick={tip}>Tip</button>}
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ import { loadGame, saveGame } from "../../services/savedGame";
 import { loadProgress, saveProgress } from "../../services/savedProgress";
 
 export const HUMAN = 0;
-const COMPUTER_NAMES = ["Annie", "Kees", "Truus"];
+export const COMPUTER_NAMES: readonly string[] = ["Annie", "Kees", "Truus"];
 const COMPUTER_DELAY = 900;
 
 interface Table {

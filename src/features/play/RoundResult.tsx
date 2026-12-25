@@ -1,5 +1,6 @@
 import { assignmentForRound, describeAssignment, winners } from "../../engine";
 import type { GameState } from "../../engine";
+import { joinNames } from "../../modules/labels";
 import { Screen } from "../../ui/Screen";
 import type { LevelChange, Progress } from "../../modules/progress/level";
 import { LevelResult } from "./LevelView";
@@ -12,10 +13,6 @@ interface RoundResultProps {
   readonly change: LevelChange | null;
   readonly onNext: () => void;
   readonly onStop: () => void;
-}
-
-function joinNames(names: readonly string[]): string {
-  return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " en " + names[names.length - 1];
 }
 
 export function RoundResult({ state, progress, change, onNext, onStop }: RoundResultProps) {
