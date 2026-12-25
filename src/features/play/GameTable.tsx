@@ -28,8 +28,8 @@ interface PendingJoker {
   readonly joker: Card;
 }
 
-// Weggooien staat op de plek van Kopen: zo lang na het pakken telt een tik daar niet,
-// anders gooit dubbel tikken meteen een kaart weg.
+// Na een zet verschijnen er andere knoppen op dezelfde plek. Zo lang telt een tik op kopen, pakken
+// of weggooien niet, anders doet dubbel tikken meteen een tweede zet.
 const DOUBLE_TAP_MS = 600;
 
 interface Choice {
@@ -48,7 +48,7 @@ export function GameTable({ state, moves, level, act }: GameTableProps) {
   const [showScores, setShowScores] = useState(false);
   // De kaarten die je had aan het begin van je beurt; wat daar niet bij zit, is nieuw.
   const [handBefore, setHandBefore] = useState<readonly string[] | null>(null);
-  const drawnAt = useRef(0);
+  const movedAt = useRef(0);
 
   const me = state.players[HUMAN];
   const myTurn = state.currentPlayer === HUMAN;
@@ -57,7 +57,10 @@ export function GameTable({ state, moves, level, act }: GameTableProps) {
   const top = state.discardPile[state.discardPile.length - 1];
   const single = selected.length === 1 ? selected[0] : null;
   const fresh = myTurn && handBefore !== null ? me.hand.filter((card) => !handBefore.includes(card.id)) : [];
-  const isFree = canPlay && mayPlayFreely(state);
+  const isFree = myTurn && mayPlayFreely(state);
+  const isBusy = pending !== null || choices.length > 0 || picking !== null;
+  // Voor het pakken: alleen knoppen om neer te leggen als de gekozen kaarten daarvoor bedoeld kunnen zijn.
+  const isLaying = fromTable.length > 0 || (isFree ? selected.length > 0 : !me.isOut && selected.length > 2);
   const canPick = picking === null ? [] : takeableCards(state, picking, fromTable);
 
   const clear = () => {
@@ -70,20 +73,24 @@ export function GameTable({ state, moves, level, act }: GameTableProps) {
   };
   const perform = (action: Action) => {
     const problem = act(action);
-    if (problem === null) clear();
+    if (problem === null) {
+      movedAt.current = Date.now();
+      clear();
+    }
     else setMessage(problem);
   };
   // De gekozen kaarten blijven gekozen, zodat je na het pakken meteen verder kunt.
   const draw = (type: "drawStock" | "buyDiscard") => {
+    if (Date.now() - movedAt.current < DOUBLE_TAP_MS) return;
     const problem = act({ type });
     setMessage(problem);
     if (problem !== null) return;
     // Na het kopen pak je ook nog van de stapel; dan blijven beide kaarten nieuw.
     if (!state.hasBought) setHandBefore(me.hand.map((card) => card.id));
-    drawnAt.current = Date.now();
+    movedAt.current = Date.now();
   };
   const discard = (card: Card) => {
-    if (Date.now() - drawnAt.current < DOUBLE_TAP_MS) return;
+    if (Date.now() - movedAt.current < DOUBLE_TAP_MS) return;
     if (act({ type: "discard", cardId: card.id }) !== null) return;
     clear();
     setHandBefore(null);
@@ -129,7 +136,6 @@ export function GameTable({ state, moves, level, act }: GameTableProps) {
     if (options.length === 1) options[0].run();
     else if (options.length > 1) setChoices(options);
     else if (!myTurn) setMessage("Wacht tot je aan de beurt bent.");
-    else if (canDraw) setMessage("Pak eerst een kaart van de stapel. Daarna kun je aanleggen.");
     else if (!me.isOut) setMessage("Aanleggen en schuiven mag pas als je zelf bent uitgekomen.");
     else if (!isFree) setMessage("Je bent net uitgekomen. Aanleggen en schuiven mag vanaf je volgende beurt.");
     else if (pending !== null) setMessage("Daar past de joker niet.");
@@ -174,9 +180,10 @@ export function GameTable({ state, moves, level, act }: GameTableProps) {
 
   let status = state.players[state.currentPlayer].name + " is aan de beurt.";
   if (canDraw) {
-    status = state.hasBought
-      ? "Gekocht: " + fresh.map(cardName).join(", ") + ". Pak nu ook een kaart van de stapel."
-      : "Jouw beurt. Pak van de stapel. Wil je kopen, doe dat dan eerst.";
+    status = "Jouw beurt. Kopen of neerleggen mag eerst. Pak daarna van de stapel.";
+    if (state.hasBought) status = "Gekocht: " + fresh.map(cardName).join(", ") + ". Pak nog wel een kaart van de stapel.";
+    if (state.cameOut) status = "Je bent uitgekomen! Pak nu een kaart van de stapel.";
+    if (me.hand.length === 0) status = "Je hand is leeg! Pak 1 kaart en gooi die weg, dan ben je uit.";
   }
   if (canPlay) {
     const drawn = fresh.length === 0 ? "" : "Nieuw: " + fresh.map(cardName).join(" en ") + ". ";
@@ -189,6 +196,10 @@ export function GameTable({ state, moves, level, act }: GameTableProps) {
   }
   if (picking !== null) status = "Welke kaart pak je van tafel?";
   if (pending !== null) status = "Waar komt de joker? Tik op een combinatie op tafel, of kies kaarten uit je hand.";
+
+  const layButton = pending === null && isFree && single !== null && fromTable.length === 0
+    ? <button type="button" className="button" onClick={layOffSingle}>Aanleggen</button>
+    : <button type="button" className="button" disabled={selected.length + fromTable.length < (pending === null ? 3 : 2)} onClick={lay}>Neerleggen</button>;
 
   return (
     <div className="screen">
@@ -277,23 +288,24 @@ export function GameTable({ state, moves, level, act }: GameTableProps) {
           {choices.map((choice) => (
             <button key={choice.label} type="button" className="button" onClick={choice.run}>{choice.label}</button>
           ))}
-          {canDraw ? (
+          {canDraw && !isBusy ? (
             <>
-              <button type="button" className="button" onClick={() => draw("drawStock")}>Van de stapel</button>
-              <button type="button" className="button is-quiet" disabled={state.hasBought || top === undefined} onClick={() => draw("buyDiscard")}>Kopen</button>
+              {isLaying ? layButton : null}
+              <button type="button" className={isLaying ? "button is-quiet" : "button"} onClick={() => draw("drawStock")}>Van de stapel</button>
+              {isLaying ? null : (
+                <button type="button" className="button is-quiet" disabled={state.hasBought || top === undefined} onClick={() => draw("buyDiscard")}>Kopen</button>
+              )}
             </>
           ) : null}
-          {canPlay && choices.length === 0 && picking === null ? (
+          {(canPlay && choices.length === 0 && picking === null) || (canDraw && pending !== null) ? (
             <>
-              {pending === null && isFree && single !== null && fromTable.length === 0
-                ? <button type="button" className="button" onClick={layOffSingle}>Aanleggen</button>
-                : <button type="button" className="button" disabled={selected.length + fromTable.length < (pending === null ? 3 : 2)} onClick={lay}>Neerleggen</button>}
+              {layButton}
               {pending === null && fromTable.length === 0 ? (
                 <button type="button" className="button" disabled={single === null} onClick={() => single && discard(single)}>Weggooien</button>
               ) : null}
             </>
           ) : null}
-          {pending !== null || choices.length > 0 || fromTable.length > 0 || picking !== null
+          {isBusy || fromTable.length > 0 || (canDraw && isLaying)
             ? <button type="button" className="button is-quiet" onClick={clear}>Terug</button>
             : <button type="button" className="button is-quiet is-tip" disabled={!myTurn} onClick={tip}>Tip</button>}
         </div>

@@ -146,7 +146,10 @@ function drawStock(state: GameState, random: Random): Result<GameState> {
   let discardPile = state.discardPile;
   if (stock.length === 0) {
     // Alle kaarten zijn in handen of op tafel: dan valt er niets te pakken en speel je verder.
-    if (discardPile.length < 2) return success({ ...state, phase: "play" });
+    if (discardPile.length < 2) {
+      const isEmpty = state.players[state.currentPlayer].hand.length === 0;
+      return success(isEmpty ? endRound(state) : { ...state, phase: "play" });
+    }
     stock = shuffle(discardPile.slice(0, -1), random);
     discardPile = discardPile.slice(-1);
   }
@@ -189,6 +192,12 @@ function notFree(state: GameState, move: string): string {
   return state.cameOut ? JUST_OUT : move + " mag pas als je zelf bent uitgekomen.";
 }
 
+// Na het pakken houd je 1 kaart over om weg te gooien. Voor het pakken mag je hand leeg:
+// dan gooi je straks de kaart van de stapel weg.
+function cardsToKeep(state: GameState): number {
+  return state.phase === "play" ? 1 : 0;
+}
+
 function layMelds(state: GameState, inputs: readonly MeldInput[]): Result<GameState> {
   if (inputs.length === 0) return failure("Kies eerst kaarten om neer te leggen.");
   if (state.cameOut) return failure(JUST_OUT);
@@ -207,12 +216,12 @@ function layMelds(state: GameState, inputs: readonly MeldInput[]): Result<GameSt
     melds.push(meld.value);
   }
 
-  if (rest.length === 0) return failure("Houd 1 kaart over om weg te gooien.");
+  if (rest.length < cardsToKeep(state)) return failure("Houd 1 kaart over om weg te gooien.");
   const assignment = assignmentForRound(state.round);
-  if (!player.isOut && !meetsAssignment(assignment, melds, rest.length)) {
+  if (!player.isOut && !meetsAssignment(assignment, melds, rest.length, cardsToKeep(state))) {
     return failure(
       assignment.kind === "all"
-        ? "In dit spel leg je alles in 1 keer neer, op 1 kaart na."
+        ? "In dit spel leg je alles in 1 keer neer" + (state.phase === "play" ? ", op 1 kaart na." : ".")
         : "Leg nu precies dit neer: " + describeAssignment(assignment) + ". De rest mag vanaf je volgende beurt."
     );
   }
@@ -236,7 +245,7 @@ function layOff(state: GameState, cardId: string, meldId: string, side?: LayOffS
   const picked = takeCards(player.hand, [cardId]);
   if (!picked.ok) return picked;
   const { taken, rest } = picked.value;
-  if (rest.length === 0) return failure("Houd 1 kaart over om weg te gooien.");
+  if (rest.length < cardsToKeep(state)) return failure("Houd 1 kaart over om weg te gooien.");
   const target = state.table.find((entry) => entry.id === meldId);
   if (target === undefined) return failure("Deze combinatie ligt niet op tafel.");
   const next = addToMeld(target.meld, taken[0], side);
@@ -285,7 +294,7 @@ function shift(state: GameState, input: MeldInput): Result<GameState> {
   }
   const rest = hand.filter((card) => !input.cardIds.includes(card.id));
   if (rest.length === hand.length) return failure("Gebruik minstens 1 kaart uit je eigen hand.");
-  if (rest.length === 0) return failure("Houd 1 kaart over om weg te gooien.");
+  if (rest.length < cardsToKeep(state)) return failure("Houd 1 kaart over om weg te gooien.");
   if (hand.length - rest.length === cards.length) return failure("Kies ook een kaart van tafel.");
   const meld = buildMeld({ type: input.type, cards });
   if (!meld.ok) return meld;
@@ -343,6 +352,12 @@ function payPot(state: GameState): GameState {
   };
 }
 
+function endRound(state: GameState): GameState {
+  const players = scoreRound(state.players);
+  if (state.round < ASSIGNMENTS.length) return { ...state, phase: "roundEnd", players };
+  return payPot({ ...state, phase: "gameEnd", players });
+}
+
 function discard(state: GameState, cardId: string): Result<GameState> {
   const picked = takeCards(state.players[state.currentPlayer].hand, [cardId]);
   if (!picked.ok) return picked;
@@ -361,9 +376,7 @@ function discard(state: GameState, cardId: string): Result<GameState> {
       currentPlayer: (state.currentPlayer + 1) % state.players.length
     });
   }
-  const players = scoreRound(next.players);
-  if (state.round < ASSIGNMENTS.length) return success({ ...next, phase: "roundEnd", players });
-  return success(payPot({ ...next, phase: "gameEnd", players }));
+  return success(endRound(next));
 }
 
 // Enige ingang voor zetten. Bij een ongeldige zet blijft de oude stand ongewijzigd.
@@ -372,7 +385,8 @@ export function applyAction(state: GameState, action: Action, random: Random): R
     return failure("Dit spel is afgelopen.");
   }
   const isDraw = action.type === "drawStock" || action.type === "buyDiscard";
-  if (state.phase === "draw" && !isDraw) return failure("Pak eerst een kaart van de stapel.");
+  // Neerleggen mag voor en na het pakken, weggooien alleen erna.
+  if (state.phase === "draw" && action.type === "discard") return failure("Pak eerst een kaart van de stapel.");
   if (state.phase === "play" && isDraw) return failure("Je hebt deze beurt al een kaart gepakt.");
   switch (action.type) {
     case "drawStock":

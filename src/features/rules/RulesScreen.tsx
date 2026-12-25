@@ -34,11 +34,11 @@ export function RulesScreen() {
       <section className="rule">
         <h2>Je beurt</h2>
         <ol className="steps">
-          <li>Kopen mag: de bovenste weggegooide kaart voor een stuiver, als extra kaart.</li>
+          <li>Kopen mag: de bovenste weggegooide kaart voor een stuiver, als extra kaart. Doe dat eerst, want na het pakken van de stapel mag het niet meer.</li>
           <li>Eten moet: pak altijd 1 kaart van de stapel, ook als je hebt gekocht.</li>
-          <li>Leg neer als je kunt.</li>
           <li>Gooi altijd 1 kaart weg, ook als je daarmee uit bent.</li>
         </ol>
+        <p>Neerleggen mag voor en na het pakken van de stapel. Dat kies je zelf. Leg je voor het pakken je hele hand neer, dan pak je nog 1 kaart, gooi je die weg en ben je uit.</p>
       </section>
 
       <section className="rule">

@@ -26,14 +26,21 @@ function drawTip(state: GameState, random: Random): Tip {
   const { hand, isOut } = state.players[state.currentPlayer];
   const top = state.discardPile[state.discardPile.length - 1];
   const stock: Tip = { text: "Koop niet. Pak alleen van de stapel.", cardIds: [] };
-  if (state.hasBought || top === undefined) return { text: "Pak nu een kaart van de stapel.", cardIds: [] };
+  const eat: Tip = { text: "Pak nu een kaart van de stapel.", cardIds: [] };
+  const assignment = assignmentForRound(state.round);
+  const way = isOut ? null : findSureWayOut(hand, assignment);
+  if (way !== null) {
+    return {
+      text: "Hiermee kun je nu al uitkomen.",
+      cardIds: way.flatMap((meld) => meld.cards.map((card) => card.id))
+    };
+  }
+  if (state.cameOut || state.hasBought || top === undefined) return eat;
   const name = cardName(top);
   const buy = (reason: string): Tip => ({ text: "Koop " + name + ", " + reason, cardIds: [], buys: true });
   if (isOut) {
     return chooseAction(state, best).type === "buyDiscard" ? buy("daarmee raak je meer kaarten kwijt.") : stock;
   }
-  const assignment = assignmentForRound(state.round);
-  if (findSureWayOut(hand, assignment) !== null) return { text: "Je kunt al uitkomen. Pak van de stapel.", cardIds: [] };
   if (findSureWayOut([...hand, top], assignment) !== null) return buy("dan kun je meteen uitkomen.");
   const { verdict } = adviseBuy(hand, top, state.round, random, TIP_SAMPLES);
   if (verdict === "buy") return buy("je kans stijgt flink.");

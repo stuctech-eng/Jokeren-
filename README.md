@@ -4,7 +4,7 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 ## Status
 
-- Versie: 0.8.0
+- Versie: 0.8.1
 - Bezig: fase 5 (potjes tegen de computer), met 5 niveaus die zich aanpassen
 - Klaar: fase 1 (spelregels), fase 2 (spelmotor), fase 3 (leren spelen) en fase 4 (slimmer spelen)
 - React, Vite en TypeScript, als PWA; werkt ook offline
@@ -53,12 +53,13 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 - 2 spellen van 52 kaarten plus 2 jokers, 2 tot 4 spelers, ieder 13 kaarten
 - Er zijn 7 spellen met elk een opdracht: 3 dezelfde, 4 dezelfde, 3, 4, 5 en 6 achter elkaar, en alles in 1 keer
 - Je beurt:
-  1. Kopen mag: de open kaart voor een stuiver, als extra kaart, 1 keer per beurt
+  1. Kopen mag: de open kaart voor een stuiver, als extra kaart; alleen voor het eten, daarna niet meer
   2. Eten moet: altijd 1 kaart van de stapel, ook als je hebt gekocht
-  3. Neerleggen mag:
+  3. Neerleggen mag, voor of na het eten:
      - De eerste keer precies wat het spel vraagt en verder niets
      - Vanaf je volgende beurt ook andere setjes en rijtjes, aanleggen, schuiven en de joker ruilen
-  4. Weggooien moet: altijd 1 kaart
+  4. Weggooien moet: altijd 1 kaart, na het eten
+- Leg je voor het eten je hele hand neer, dan eet je 1 kaart, gooi je die weg en ben je uit
 - Dezelfde: altijd verschillende soorten, maximaal 4 kaarten
 - Achter elkaar: in 1 soort, de aas is alleen hoog
 - Aanleggen mag bij je eigen kaarten en bij die van anderen
@@ -74,7 +75,7 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 Deze punten zijn nog niet besproken. Zo werkt de motor nu:
 
 - Gelijke stand na spel 7: de pot wordt gedeeld
-- Kopen mag 1 keer per beurt en alleen voor het eten
+- Kopen mag 1 keer per beurt
 - Een gekochte kaart mag in dezelfde beurt weer worden weggegooid
 - Een joker mag worden weggegooid
 - 2 jokers in een combinatie mag, met minstens 1 gewone kaart

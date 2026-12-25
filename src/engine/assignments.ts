@@ -26,13 +26,16 @@ export function describeAssignment(assignment: Assignment): string {
 }
 
 // Bij het uitkomen leg je precies neer wat het spel vraagt: 1 combinatie, niet groter.
-// cardsLeft: aantal kaarten dat na het neerleggen nog in de hand zit.
+// Bij alles in 1 keer blijft alleen de kaart over die je weggooit. Heb je nog niet gepakt,
+// dan is dat de kaart van de stapel en leg je dus je hele hand neer.
+// cardsLeft: kaarten in de hand na het neerleggen. toDiscard: 1 na het pakken, 0 ervoor.
 export function meetsAssignment(
   assignment: Assignment,
   melds: readonly Meld[],
-  cardsLeft: number
+  cardsLeft: number,
+  toDiscard = 1
 ): boolean {
-  if (assignment.kind === "all") return cardsLeft === 1;
+  if (assignment.kind === "all") return cardsLeft === toDiscard;
   const [meld] = melds;
   return melds.length === 1 && meld.type === assignment.type && meld.cards.length === assignment.size;
 }

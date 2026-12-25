@@ -57,6 +57,11 @@ describe("beurt", () => {
     const done = must(act(eaten, { type: "discard", cardId: ids("h2")[0] }));
     expect(done.hasBought).toBe(false);
   });
+  it("na het pakken van de stapel mag kopen niet meer", () => {
+    const eaten = must(act(state("h2 h3", { phase: "draw" }), { type: "drawStock" }));
+    expect(act(eaten, { type: "buyDiscard" }).ok).toBe(false);
+    expect(eaten.pot).toBe(0);
+  });
   it("kopen kost een stuiver en die gaat in de pot", () => {
     const next = must(act(state("h2 h3", { phase: "draw" }), { type: "buyDiscard" }));
     expect(next.players[0].hand.map((card) => card.id)).toContain(ids("r3")[0]);
@@ -154,6 +159,44 @@ describe("aanleggen en joker ruilen", () => {
     expect(act(s, swap({ kind: "newMeld", meld: { type: "set", cardIds: ids("sH kH J1") } })).ok).toBe(true);
     expect(act(state("h6 sH kH rH k2", { table }, true),
       swap({ kind: "newMeld", meld: { type: "set", cardIds: ids("sH kH rH") } })).ok).toBe(false);
+  });
+});
+
+describe("neerleggen voor het pakken", () => {
+  const before = (hand: string, change: Partial<GameState> = {}, isOut = false) => state(hand, { phase: "draw", ...change }, isOut);
+
+  it("uitkomen, daarna nog pakken en weggooien; de rest wacht tot de volgende beurt", () => {
+    const out = must(act(before("h8 s8 r8 k8 h2"), lay("set", "h8 s8 r8")));
+    expect(out.phase).toBe("draw");
+    expect(act(out, { type: "discard", cardId: ids("h2")[0] }).ok).toBe(false);
+    const eaten = must(act(out, { type: "drawStock" }));
+    expect(act(eaten, { type: "layOff", cardId: ids("k8")[0], meldId: "meld-10" }).ok).toBe(false);
+    expect(must(act(eaten, { type: "discard", cardId: ids("h2")[0] })).currentPlayer).toBe(1);
+  });
+  it("de volgende beurt aanleggen en schuiven, ook voor het pakken", () => {
+    const table = [onTable("run", "s7 s8 s9 s10", "a")];
+    const s = before("sB h10 r10 h2", { table }, true);
+    const shifted = must(act(s, { type: "shift", meld: { type: "set", cardIds: ids("h10 r10 s10") } }));
+    expect(shifted.phase).toBe("draw");
+    expect(must(act(s, { type: "layOff", cardId: ids("sB")[0], meldId: "a" })).players[0].hand).toHaveLength(3);
+  });
+  it("je hele hand neerleggen, 1 kaart pakken en die weggooien: uit", () => {
+    const empty = must(act(before("h8 s8 r8", {}, true), lay("set", "h8 s8 r8")));
+    expect(empty.players[0].hand).toHaveLength(0);
+    const eaten = must(act(empty, { type: "drawStock" }));
+    const end = must(act(eaten, { type: "discard", cardId: eaten.players[0].hand[0].id }));
+    expect(end.phase).toBe("roundEnd");
+    expect(end.players.map((player) => player.money)).toEqual([10, -10]);
+  });
+  it("met een lege hand en geen kaart meer om te pakken ben je ook uit", () => {
+    const empty = must(act(before("h8 s8 r8", { stock: [], discardPile: cards("r3") }, true), lay("set", "h8 s8 r8")));
+    expect(must(act(empty, { type: "drawStock" })).phase).toBe("roundEnd");
+  });
+  it("spel 7: voor het pakken moet je hele hand passen", () => {
+    const all: Action = { type: "layMelds", melds: [
+      { type: "set", cardIds: ids("h8 s8 r8") }, { type: "run", cardIds: ids("h4 h5 h6") }] };
+    expect(act(before("h8 s8 r8 h4 h5 h6", { round: 7 }), all).ok).toBe(true);
+    expect(act(before("h8 s8 r8 h4 h5 h6 k2", { round: 7 }), all).ok).toBe(false);
   });
 });
 

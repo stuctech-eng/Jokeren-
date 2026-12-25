@@ -1,7 +1,10 @@
 import { expect, it } from "vitest";
-import { applyAction, buildMeld, createGame, createSeededRandom, handPenalty, startNextRound } from "../src/engine";
-import type { GameState } from "../src/engine";
+import {
+  applyAction, assignmentForRound, buildMeld, createGame, createSeededRandom, findSureWayOut, handPenalty, mayPlayFreely, startNextRound
+} from "../src/engine";
+import type { Action, GameState } from "../src/engine";
 import { chooseAction } from "../src/modules/computer/computerPlayer";
+import { findFreeMove, toInput } from "../src/modules/computer/freeMoves";
 import { LEVELS } from "../src/modules/computer/levels";
 
 const GAMES = 60;
@@ -19,8 +22,17 @@ function check(state: GameState): void {
   for (const { meld } of state.table) if (!buildMeld(meld).ok) throw new Error("Ongeldige combinatie op tafel");
 }
 
+// Computerspelers wachten zelf tot na het pakken; zo komt neerleggen ervoor ook aan bod.
+function beforeDrawing(state: GameState): Action | null {
+  const { hand, isOut } = state.players[state.currentPlayer];
+  if (isOut) return mayPlayFreely(state) ? findFreeMove(state, true) : null;
+  const way = findSureWayOut(hand, assignmentForRound(state.round));
+  return way === null ? null : { type: "layMelds", melds: way.map(toInput) };
+}
+
 it("speelt volledige potjes zonder fouten", { timeout: 600000 }, () => {
   const used: Record<string, number> = {};
+  let earlyMoves = 0;
   for (let seed = 1; seed <= GAMES; seed += 1) {
     const random = createSeededRandom(seed);
     const created = createGame(["a", "b", "c", "d"].slice(0, 2 + (seed % 3)), random);
@@ -34,7 +46,9 @@ it("speelt volledige potjes zonder fouten", { timeout: 600000 }, () => {
         state = next.value;
         continue;
       }
-      const action = chooseAction(state, random, LEVELS[(seed + state.currentPlayer) % LEVELS.length].skill);
+      const early = state.phase === "draw" && random() < 0.3 ? beforeDrawing(state) : null;
+      if (early !== null) earlyMoves += 1;
+      const action = early ?? chooseAction(state, random, LEVELS[(seed + state.currentPlayer) % LEVELS.length].skill);
       const next = applyAction(state, action, random);
       if (!next.ok) throw new Error("Potje " + seed + ": " + next.reason);
       state = next.value;
@@ -50,6 +64,7 @@ it("speelt volledige potjes zonder fouten", { timeout: 600000 }, () => {
     }
     expect(state.players.every((player) => player.roundScores.length === 7)).toBe(true);
   }
+  expect(earlyMoves).toBeGreaterThan(50);
   for (const type of ["drawStock", "buyDiscard", "layMelds", "layOff", "swapJoker", "shift", "discard"]) {
     expect(used[type]).toBeGreaterThan(0);
   }

@@ -63,7 +63,7 @@ export function layOffOptions(state: GameState, card: Card, meldId: string): Mov
 export function jokerFor(state: GameState, card: Card, meldId: string): Card | null {
   const player = state.players[state.currentPlayer];
   const target = state.table.find((entry) => entry.id === meldId);
-  if (!mayPlayFreely(state) || player.hand.length < 2 || target === undefined) return null;
+  if (!mayPlayFreely(state) || player.hand.length < (state.phase === "play" ? 2 : 1) || target === undefined) return null;
   const swapped = swapJoker(target.meld, card);
   return swapped.ok ? swapped.value.joker : null;
 }

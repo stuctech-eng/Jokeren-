@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1 (25-12-2026)
+
+- Neerleggen mag nu ook voor het pakken van de stapel: uitkomen, setjes, aanleggen, schuiven en de joker ruilen
+- Leg je voor het pakken je hele hand neer, dan pak je 1 kaart, gooi je die weg en ben je uit
+- Dubbel tikken na een zet kan niet meer per ongeluk kopen of pakken
+- Spelregels: kopen mag alleen voor het pakken van de stapel (zo werkte de app al, nu staat het er duidelijk)
+
 ## 0.8.0 (25-12-2026)
 
 Beurt volgens de eigen tafelregels:
