@@ -41,7 +41,7 @@ interface Choice {
 
 export function GameTable({ state, moves, level, act, onNew }: GameTableProps) {
   const [selected, setSelected] = useState<readonly Card[]>([]);
-  // Kaarten van tafel die je pakt om te schuiven, en de combinatie waaruit je er nu een kiest.
+  // Kaarten van tafel die je pakt om te schuiven, en de combinatie op tafel die je hebt gekozen.
   const [fromTable, setFromTable] = useState<readonly Card[]>([]);
   const [picking, setPicking] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingJoker | null>(null);
@@ -106,7 +106,8 @@ export function GameTable({ state, moves, level, act, onNew }: GameTableProps) {
   const toggle = (card: Card) => {
     if (pending?.card.id === card.id) return;
     setChoices([]);
-    setPicking(null);
+    // Een gekozen combinatie op tafel blijft gekozen, zodat je er kaarten uit je hand bij kunt zoeken.
+    if (fromTable.length > 0) setPicking(null);
     setMessage(null);
     setSelected(
       selected.some((other) => other.id === card.id)
@@ -127,13 +128,14 @@ export function GameTable({ state, moves, level, act, onNew }: GameTableProps) {
       run: () => {
         setPending({ card: single, meldId, joker });
         setSelected([]);
+        setPicking(null);
         setChoices([]);
         setMessage(null);
       }
     }];
     return [...swap, ...layOffOptions(state, selected, meldId).map(toChoice)];
   };
-  const pickFrom = (meldId: string) => {
+  const pickFrom = (meldId: string | null) => {
     setChoices([]);
     setMessage(null);
     setPicking(meldId);
@@ -154,15 +156,18 @@ export function GameTable({ state, moves, level, act, onNew }: GameTableProps) {
     else if (!me.isOut) setMessage("Aanleggen en schuiven mag pas als je zelf bent uitgekomen.");
     else if (!isFree) setMessage("Je bent net uitgekomen. Aanleggen en schuiven mag vanaf je volgende beurt.");
     else if (pending !== null) setMessage("Daar past de joker niet.");
-    else if (takeableCards(state, meldId, fromTable).length > 0) pickFrom(meldId);
-    else if (fromTable.length > 0) setMessage("Hier kun je niets uit pakken: er moeten 3 kaarten blijven liggen die kloppen.");
-    else if (selected.length === 0) setMessage("Hier kun je alleen aanleggen. Kies eerst kaarten uit je hand.");
-    else if (single !== null) setMessage("Daar past deze kaart niet, en je kunt er niets uit pakken.");
-    else setMessage("Daar passen deze kaarten niet, en je kunt er niets uit pakken.");
+    else if (picking === meldId) pickFrom(null);
+    else if (fromTable.length > 0 && takeableCards(state, meldId, fromTable).length === 0) {
+      setMessage("Hier kun je niets uit pakken: er moeten 3 kaarten blijven liggen die kloppen.");
+    } else pickFrom(meldId);
   };
 
   const targets = pending !== null ? [] : state.table.filter((entry) => optionsFor(entry.id).length > 0);
   const newMelds = isFree && pending === null && fromTable.length === 0 ? layAction(state, selected) : null;
+  const pickedOptions = picking === null ? [] : optionsFor(picking);
+  const pickedLabel = pickedOptions.length === 1 ? pickedOptions[0].label : "Aanleggen";
+  const isTarget = (meldId: string): boolean =>
+    picking === null ? optionsFor(meldId).length > 0 : picking === meldId;
   const layOffSelected = () => {
     if (targets.length === 0) setMessage(whyNotLayOff(state, selected));
     else if (targets.length === 1) choose(optionsFor(targets[0].id));
@@ -217,8 +222,16 @@ export function GameTable({ state, moves, level, act, onNew }: GameTableProps) {
   if (fromTable.length > 0) {
     status = "Van tafel: " + fromTable.map(cardName).join(", ") + ". Kies er eigen kaarten bij en tik op Neerleggen.";
   }
-  if (picking !== null) status = "Welke kaart pak je van tafel?";
-  if (pending !== null) status = "Waar komt de joker? Tik op een combinatie op tafel, of kies kaarten uit je hand.";
+  if (picking !== null) {
+    const orTake = canPick.length > 0 ? " Of pak hieronder een kaart om te schuiven." : "";
+    if (fromTable.length > 0) status = "Welke kaart pak je van tafel?";
+    else if (selected.length === 0) status = "Kies kaarten uit je hand om hier aan te leggen." + orTake;
+    else if (pickedOptions.length > 0) status = "Dat past. Tik op " + pickedLabel + ".";
+    else if (canPlay && selected.length === me.hand.length) status = "Houd 1 kaart over om weg te gooien.";
+    else status = "Zo past het nog niet. Kies er een kaart bij of een andere." + orTake;
+  }
+  if (choices.length > 0) status = "Kies hieronder wat je wilt.";
+  else if (pending !== null) status = "Waar komt de joker? Tik op een combinatie op tafel, of kies kaarten uit je hand.";
 
   // Met 1 of 2 kaarten kun je alleen aanleggen; met meer alleen als ze samen geen nieuwe combinatie zijn.
   const isLayingOff = pending === null && isFree && fromTable.length === 0 && selected.length > 0 &&
@@ -277,7 +290,7 @@ export function GameTable({ state, moves, level, act, onNew }: GameTableProps) {
                   <li key={entry.id}>
                     <button
                       type="button"
-                      className={"meld" + (optionsFor(entry.id).length > 0 || picking === entry.id ? " is-target" : "")}
+                      className={"meld" + (isTarget(entry.id) ? " is-target" : "")}
                       aria-label={state.players[entry.owner].name + ": " + entry.meld.cards.map(cardName).join(", ")}
                       onClick={() => tapMeld(entry.id)}
                     >
@@ -304,7 +317,7 @@ export function GameTable({ state, moves, level, act, onNew }: GameTableProps) {
       {showScores ? null : (
         <footer className="actions is-stacked">
           <p className="status" role="status">{message ?? status}</p>
-          {picking === null ? null : (
+          {canPick.length === 0 ? null : (
             <div className="hand pick-row">
               {canPick.map((card) => (
                 <PlayingCard
@@ -320,6 +333,11 @@ export function GameTable({ state, moves, level, act, onNew }: GameTableProps) {
             {choices.map((choice) => (
               <button key={choice.label} type="button" className="button" onClick={choice.run}>{choice.label}</button>
             ))}
+            {picking !== null && fromTable.length === 0 && choices.length === 0 ? (
+              <button type="button" className="button" disabled={pickedOptions.length === 0} onClick={() => choose(pickedOptions)}>
+                {pickedLabel}
+              </button>
+            ) : null}
             {canDraw && !isBusy ? (
               <>
                 {isLaying ? layButton : null}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.4 (26-12-2026)
+
+- Aanleggen kan nu in beide volgordes: eerst je kaarten en dan de combinatie op tafel, of andersom
+- Een combinatie op tafel is altijd te kiezen, ook met 3 kaarten; nog een keer tikken haalt de keuze weg
+- Bij een gekozen combinatie met 4 of meer kaarten zie je meteen welke kaart je kunt pakken om te schuiven
+
 ## 0.8.3 (26-12-2026)
 
 - Fout hersteld: twee of meer kaarten tegelijk aanleggen kan nu, bijvoorbeeld schoppen 6 en 7 bij schoppen 8-9-10. De app zoekt zelf de volgorde
