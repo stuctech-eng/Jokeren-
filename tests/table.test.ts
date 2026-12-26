@@ -5,7 +5,8 @@ import { cardsMissing, tallyOf } from "../src/modules/advice/tally";
 import { chooseAction } from "../src/modules/computer/computerPlayer";
 import { describeAction } from "../src/modules/table/describe";
 import {
-  arrangeSelection, jokerFor, jokerLayOffOptions, jokerMeldAction, layAction, layOffOptions, shiftAction, takeableCards, whyNotLay
+  arrangeSelection, canShiftFrom, jokerFor, jokerLayOffOptions, jokerMeldAction, layAction, layOffOptions, shiftAction, takeableCards, whyNotLay,
+  whyNotLayOff
 } from "../src/modules/table/selection";
 import { giveTip } from "../src/modules/table/tips";
 import { parseSavedGame, serializeGame } from "../src/services/savedGame";
@@ -59,12 +60,12 @@ describe("aanleggen en joker ruilen", () => {
   const table = [onTable("run", "h5 J1 h7", "a"), onTable("set", "s9 r9 h9", "b")];
   it("een joker kan aan beide kanten van een rijtje", () => {
     const s = state(1, "J2 s2", [onTable("run", "h5 h6 h7", "a")], true);
-    expect(layOffOptions(s, c("J2"), "a").map((option) => option.label)).toEqual(["Links aanleggen", "Rechts aanleggen"]);
+    expect(layOffOptions(s, cards("J2"), "a").map((option) => option.label)).toEqual(["Links aanleggen", "Rechts aanleggen"]);
   });
   it("aanleggen alleen als het past en je uit bent", () => {
-    expect(layOffOptions(state(1, "h8 s2", table, true), c("h8"), "a")).toHaveLength(1);
-    expect(layOffOptions(state(1, "h8 s2", table, true), c("h8"), "b")).toHaveLength(0);
-    expect(layOffOptions(state(1, "h8 s2", table, false), c("h8"), "a")).toHaveLength(0);
+    expect(layOffOptions(state(1, "h8 s2", table, true), cards("h8"), "a")).toHaveLength(1);
+    expect(layOffOptions(state(1, "h8 s2", table, true), cards("h8"), "b")).toHaveLength(0);
+    expect(layOffOptions(state(1, "h8 s2", table, false), cards("h8"), "a")).toHaveLength(0);
   });
   it("ruilt de joker en gebruikt hem meteen", () => {
     const s = state(1, "h6 kV sV s2", table, true);
@@ -75,6 +76,58 @@ describe("aanleggen en joker ruilen", () => {
     expect(jokerLayOffOptions(s, c("h6"), "a", joker!, "a")).toHaveLength(2);
     expect(jokerMeldAction(s, c("h6"), "a", joker!, cards("kV sV"))).not.toBeNull();
     expect(jokerMeldAction(s, c("h6"), "a", joker!, cards("kV s2"))).toBeNull();
+  });
+});
+
+describe("meer kaarten tegelijk aanleggen", () => {
+  const labels = (s: GameState, codes: string, id: string) => layOffOptions(s, cards(codes), id).map((option) => option.label);
+  const tableAfter = (s: GameState, codes: string, id: string, index = 0) => {
+    const next = applyAction(s, layOffOptions(s, cards(codes), id)[index].action, random);
+    if (!next.ok) throw new Error(next.reason);
+    return { hand: next.value.players[0].hand.length, meld: next.value.table.find((entry) => entry.id === id)!.meld.cards.map((card) => card.id) };
+  };
+  // De tafel uit de schermafdruk: spel 3, schoppen 6 en 7 bij schoppen 8-9-10.
+  const table = [
+    onTable("run", "sB sV sH", "a"), onTable("run", "hB hV hH hA", "b"), onTable("set", "h9 k9 s9*", "c"),
+    onTable("run", "h8 J1 h10", "d"), onTable("set", "h2 r2* s2 k2", "e"), onTable("run", "s8 s9 s10", "f")
+  ];
+  const s = state(3, "h6 k8 r5 r7 s6 s7", table, true);
+
+  it("zoekt zelf de volgorde: schoppen 6 en 7 bij 8-9-10", () => {
+    for (const codes of ["s6 s7", "s7 s6"]) {
+      expect(table.filter((entry) => labels(s, codes, entry.id).length > 0).map((entry) => entry.id)).toEqual(["f"]);
+      expect(tableAfter(s, codes, "f")).toEqual({ hand: 4, meld: cards("s6 s7 s8 s9 s10").map((card) => card.id) });
+    }
+    expect(describeAction(s, layOffOptions(s, cards("s7 s6"), "f")[0].action)).toBe("legt schoppen 7 en schoppen 6 aan");
+  });
+  it("kan aan twee kanten tegelijk en met een joker ertussen", () => {
+    const both = state(3, "s7 sB s2", [onTable("run", "s8 s9 s10", "f")], true);
+    expect(tableAfter(both, "sB s7", "f").meld).toEqual(cards("s7 s8 s9 s10 sB").map((card) => card.id));
+    const joker = state(3, "s6 J1 r3", [onTable("run", "s8 s9 s10", "f")], true);
+    expect(labels(joker, "s6 J1", "f")).toEqual(["Aanleggen"]);
+    expect(tableAfter(joker, "s6 J1", "f").meld).toEqual(cards("s6 J1 s8 s9 s10").map((card) => card.id));
+  });
+  it("laat kiezen als het op meer manieren past", () => {
+    const joker = state(3, "s7 J1 r3", [onTable("run", "s8 s9 s10", "f")], true);
+    expect(labels(joker, "s7 J1", "f").sort()).toEqual(["Maak 6 t/m 10", "Maak 7 t/m B"]);
+  });
+  it("legt niets aan als niet alles past, of als het nog niet mag", () => {
+    expect(labels(s, "s6 r7", "f")).toEqual([]);
+    expect(whyNotLayOff(s, cards("s6 r7"))).toBe("Samen passen deze kaarten nergens op tafel. Probeer ze 1 voor 1.");
+    expect(labels({ ...s, cameOut: true }, "s6 s7", "f")).toEqual([]);
+    expect(labels(state(3, "s6 s7 r5", table, false), "s6 s7", "f")).toEqual([]);
+    const half = applyAction(s, { type: "layOffMany", meldId: "f", steps: [{ cardId: c("s7").id }, { cardId: c("r7").id }] }, random);
+    expect(half.ok).toBe(false);
+  });
+  it("na het pakken houd je 1 kaart over, voor het pakken hoeft dat niet", () => {
+    const last = state(3, "s6 s7", table, true);
+    expect(labels(last, "s6 s7", "f")).toEqual([]);
+    expect(whyNotLayOff(last, cards("s6 s7"))).toBe("Houd 1 kaart over om weg te gooien.");
+    expect(tableAfter({ ...last, phase: "draw" }, "s6 s7", "f").hand).toBe(0);
+  });
+  it("ziet of je ook een kaart kunt pakken om te schuiven", () => {
+    expect(canShiftFrom(s, cards("s6 s7"), "f")).toBe(false);
+    expect(canShiftFrom(state(3, "s6 s7 r3", [onTable("run", "s8 s9 s10 sB", "f")], true), cards("s6 s7"), "f")).toBe(true);
   });
 });
 

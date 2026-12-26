@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.3 (26-12-2026)
+
+- Fout hersteld: twee of meer kaarten tegelijk aanleggen kan nu, bijvoorbeeld schoppen 6 en 7 bij schoppen 8-9-10. De app zoekt zelf de volgorde
+- Tikken op een combinatie van 3 op tafel legt je gekozen kaarten aan; waar ze passen, staat een gouden rand
+- Kun je aanleggen en ook een kaart pakken om te schuiven, dan vraagt de app wat je wilt
+- Past het niet, dan zegt de app waarom, in plaats van alleen een grijze knop
+
 ## 0.8.2 (25-12-2026)
 
 - Een potje spelen is duidelijker: je ziet in welk spel je zit en tegen wie, met de knop Verder spelen

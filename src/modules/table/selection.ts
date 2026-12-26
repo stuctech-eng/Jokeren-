@@ -1,9 +1,12 @@
 import {
-  applyAction, assignmentForRound, buildMeld, describeAssignment, findFullCover, findMelds, isJoker,
+  addToMeld, applyAction, assignmentForRound, buildMeld, describeAssignment, findFullCover, findMelds, isJoker,
   mayPlayFreely, meetsAssignment, removeFromMeld, swapJoker
 } from "../../engine";
-import type { Action, Card, GameState, LayOffSide, MeldProposal } from "../../engine";
+import type { Action, Card, GameState, LayOffSide, LayOffStep, Meld, MeldProposal } from "../../engine";
 import { toInput } from "../computer/freeMoves";
+import { rankShort } from "../labels";
+
+const SIDES: readonly LayOffSide[] = ["start", "end"];
 
 export interface MoveOption {
   readonly label: string;
@@ -45,7 +48,7 @@ export function whyNotLay(state: GameState, selected: readonly Card[]): string {
 
 function sidesFor(state: GameState, card: Card, meldId: string): readonly (LayOffSide | undefined)[] {
   const target = state.table.find((entry) => entry.id === meldId);
-  return isJoker(card) && target?.meld.type === "run" ? ["start", "end"] : [undefined];
+  return isJoker(card) && target?.meld.type === "run" ? SIDES : [undefined];
 }
 
 function sideLabel(side: LayOffSide | undefined): string {
@@ -53,10 +56,72 @@ function sideLabel(side: LayOffSide | undefined): string {
   return side === "start" ? "Links aanleggen" : "Rechts aanleggen";
 }
 
-export function layOffOptions(state: GameState, card: Card, meldId: string): MoveOption[] {
+function layOffOne(state: GameState, card: Card, meldId: string): MoveOption[] {
   return sidesFor(state, card, meldId)
     .map((side) => ({ label: sideLabel(side), action: { type: "layOff", cardId: card.id, meldId, side } as const }))
     .filter((option) => isAllowed(state, option.action));
+}
+
+interface LayOffPlan {
+  readonly meld: Meld;
+  readonly steps: readonly LayOffStep[];
+}
+
+// Rijtjes met hetzelfde begin en einde zijn gelijk: jokers vullen dan dezelfde plekken.
+function planKey({ meld, steps }: LayOffPlan): string {
+  const placed = steps.map((step) => step.cardId).sort().join(" ");
+  return (meld.type === "run" ? meld.startRank : "") + "|" + placed;
+}
+
+// Zoekt zelf de volgorde waarin alle kaarten aan de combinatie passen, bijvoorbeeld eerst de 7 en dan de 6.
+function planLayOffs(meld: Meld, cards: readonly Card[]): LayOffPlan[] {
+  let plans: LayOffPlan[] = [{ meld, steps: [] }];
+  for (let count = 0; count < cards.length; count += 1) {
+    const longer = new Map<string, LayOffPlan>();
+    for (const plan of plans) {
+      for (const card of cards.filter((other) => plan.steps.every((step) => step.cardId !== other.id))) {
+        for (const side of isJoker(card) && meld.type === "run" ? SIDES : [undefined]) {
+          const next = addToMeld(plan.meld, card, side);
+          if (!next.ok) continue;
+          const found = { meld: next.value, steps: [...plan.steps, { cardId: card.id, side }] };
+          longer.set(planKey(found), found);
+        }
+      }
+    }
+    plans = [...longer.values()];
+  }
+  return plans;
+}
+
+function planLabel({ meld }: LayOffPlan): string {
+  if (meld.type === "set") return "Aanleggen";
+  return "Maak " + rankShort(meld.startRank) + " t/m " + rankShort(meld.startRank + meld.cards.length - 1);
+}
+
+// Alle manieren om de gekozen kaarten samen bij deze combinatie te leggen.
+export function layOffOptions(state: GameState, cards: readonly Card[], meldId: string): MoveOption[] {
+  const target = state.table.find((entry) => entry.id === meldId);
+  if (cards.length === 0 || target === undefined) return [];
+  if (cards.length === 1) return layOffOne(state, cards[0], meldId);
+  const options = planLayOffs(target.meld, cards)
+    .map((plan) => ({ label: planLabel(plan), action: { type: "layOffMany", meldId, steps: plan.steps } as const }))
+    .filter((option) => isAllowed(state, option.action));
+  return options.length === 1 ? [{ ...options[0], label: "Aanleggen" }] : options;
+}
+
+export function whyNotLayOff(state: GameState, cards: readonly Card[]): string {
+  const { hand } = state.players[state.currentPlayer];
+  if (state.phase === "play" && cards.length === hand.length) return "Houd 1 kaart over om weg te gooien.";
+  if (cards.length === 1) return "Deze kaart past nergens op tafel.";
+  return "Samen passen deze kaarten nergens op tafel. Probeer ze 1 voor 1.";
+}
+
+// Of je met 1 kaart uit deze combinatie en de gekozen kaarten ook een nieuwe kunt maken.
+export function canShiftFrom(state: GameState, selected: readonly Card[], meldId: string): boolean {
+  return takeableCards(state, meldId, []).some((card) => {
+    const action = shiftAction(selected, [card]);
+    return action !== null && isAllowed(state, action);
+  });
 }
 
 // De joker die je krijgt als je card legt op zijn plek in deze combinatie.

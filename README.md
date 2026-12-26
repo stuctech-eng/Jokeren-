@@ -4,7 +4,7 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 ## Status
 
-- Versie: 0.8.2
+- Versie: 0.8.3
 - Bezig: fase 5 (potjes tegen de computer), met 5 niveaus die zich aanpassen
 - Klaar: fase 1 (spelregels), fase 2 (spelmotor), fase 3 (leren spelen) en fase 4 (slimmer spelen)
 - React, Vite en TypeScript, als PWA; werkt ook offline
@@ -14,7 +14,7 @@ App om beter te leren jokeren, gebaseerd op de eigen tafelregels.
 
 - Alle 7 spellen tegen 1 tot 3 computerspelers, met kopen, aanleggen, schuiven, joker ruilen, punten, stuivers en de pot
 - Kies kaarten en tik op Neerleggen; de app verdeelt ze zelf over setjes en rijtjes
-- Aanleggen: kies 1 kaart en tik op Aanleggen, of op de combinatie op tafel; mag bij je eigen kaarten en bij die van anderen
+- Aanleggen: kies 1 of meer kaarten en tik op Aanleggen, of op de combinatie op tafel (de app zoekt zelf de volgorde); mag bij je eigen kaarten en bij die van anderen
 - Schuiven: tik op een combinatie op tafel, kies een kaart, kies er eigen kaarten bij en tik op Neerleggen
 - Joker ruilen: kies de echte kaart en tik op de combinatie met de joker
 - Tip geeft advies voor de zet die je nu kunt doen

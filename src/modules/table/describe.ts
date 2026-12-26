@@ -1,6 +1,6 @@
 import { describeAssignment, assignmentForRound } from "../../engine";
 import type { Action, GameState } from "../../engine";
-import { cardName } from "../labels";
+import { cardName, joinNames } from "../labels";
 
 // Wat een computerspeler deed, als vervolg op zijn naam: "Annie koopt ruiten 6".
 export function describeAction(before: GameState, action: Action): string {
@@ -20,6 +20,8 @@ export function describeAction(before: GameState, action: Action): string {
         : "komt uit: " + describeAssignment(assignmentForRound(before.round)).toLowerCase();
     case "layOff":
       return "legt " + nameOf(action.cardId) + " aan";
+    case "layOffMany":
+      return "legt " + joinNames(action.steps.map((step) => nameOf(step.cardId))) + " aan";
     case "swapJoker":
       return "ruilt de joker voor " + nameOf(action.cardId);
     case "shift":

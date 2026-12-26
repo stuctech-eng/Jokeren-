@@ -59,11 +59,18 @@ export type JokerUse =
   | { readonly kind: "newMeld"; readonly meld: MeldInput }
   | { readonly kind: "layOff"; readonly meldId: string; readonly side?: LayOffSide };
 
+export interface LayOffStep {
+  readonly cardId: string;
+  readonly side?: LayOffSide;
+}
+
 export type Action =
   | { readonly type: "drawStock" }
   | { readonly type: "buyDiscard" }
   | { readonly type: "layMelds"; readonly melds: readonly MeldInput[] }
   | { readonly type: "layOff"; readonly cardId: string; readonly meldId: string; readonly side?: LayOffSide }
+  // Meer kaarten aan dezelfde combinatie, in deze volgorde. Past er 1 niet, dan gebeurt er niets.
+  | { readonly type: "layOffMany"; readonly meldId: string; readonly steps: readonly LayOffStep[] }
   | { readonly type: "swapJoker"; readonly cardId: string; readonly meldId: string; readonly use: JokerUse }
   // Schuiven: een nieuwe combinatie van kaarten uit je hand en kaarten van tafel.
   | { readonly type: "shift"; readonly meld: MeldInput }
@@ -257,6 +264,17 @@ function layOff(state: GameState, cardId: string, meldId: string, side?: LayOffS
   });
 }
 
+function layOffMany(state: GameState, meldId: string, steps: readonly LayOffStep[]): Result<GameState> {
+  if (steps.length === 0) return failure("Kies eerst kaarten uit je hand.");
+  let current = state;
+  for (const step of steps) {
+    const next = layOff(current, step.cardId, meldId, step.side);
+    if (!next.ok) return next;
+    current = next.value;
+  }
+  return success(current);
+}
+
 // Ruilen en opnieuw gebruiken is een actie, zodat een geruilde joker nooit in de hand kan blijven.
 function swapAndUseJoker(state: GameState, cardId: string, meldId: string, use: JokerUse): Result<GameState> {
   const player = state.players[state.currentPlayer];
@@ -397,6 +415,8 @@ export function applyAction(state: GameState, action: Action, random: Random): R
       return layMelds(state, action.melds);
     case "layOff":
       return layOff(state, action.cardId, action.meldId, action.side);
+    case "layOffMany":
+      return layOffMany(state, action.meldId, action.steps);
     case "swapJoker":
       return swapAndUseJoker(state, action.cardId, action.meldId, action.use);
     case "shift":
